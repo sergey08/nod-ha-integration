@@ -1,5 +1,7 @@
 # Nod for Home Assistant
 
+<img src="custom_components/nod/brand/logo@2x.png" alt="Nod for Home Assistant" width="180">
+
 **Nod for Home Assistant** brings the [original Nod project by n8n](https://nod.n8n.io/) into Home Assistant. Open Nod through Ingress to chat, schedule tasks and connect model providers and MCP tools.
 
 Release 1.0.0 of the Home Assistant integration works with Nod upstream 0.10.3. The verified app set is Server `0.1.0-dev.35`, Browser `0.1.0-dev.7` and Workspace `0.1.0-dev.7`. Add Nod in **Settings → Devices & services**. The integration can install and pair the three apps on a fresh setup or adopt an existing Nod Server.
