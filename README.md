@@ -1,10 +1,37 @@
 # Nod for Home Assistant
 
+**Nod for Home Assistant** brings the [original Nod project by n8n](https://nod.n8n.io/) into Home Assistant. Open Nod through Ingress to chat, schedule tasks and connect model providers and MCP tools.
+
 Release 1.0.0 of the Home Assistant integration works with Nod upstream 0.10.3. The verified app set is Server `0.1.0-dev.35`, Browser `0.1.0-dev.7` and Workspace `0.1.0-dev.7`. Add Nod in **Settings → Devices & services**. The integration can install and pair the three apps on a fresh setup or adopt an existing Nod Server.
 
 <!-- ha-marketplace:exclude-start -->
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
 <!-- ha-marketplace:exclude-end -->
+
+### Screenshots
+
+![Nod chat in Home Assistant](docs/screenshots/chat.png)
+
+<details>
+<summary>Apps and MCP connectors</summary>
+
+![Apps and MCP connectors](docs/screenshots/apps.png)
+
+</details>
+
+<details>
+<summary>Messaging channels</summary>
+
+![Messaging channels](docs/screenshots/channels.png)
+
+</details>
+
+<details>
+<summary>Model settings</summary>
+
+![Model settings](docs/screenshots/models.png)
+
+</details>
 
 ### Requirements and setup
 
@@ -28,15 +55,42 @@ Supervisor stops the apps and creates a local partial backup before changing any
 
 ### Support and licensing
 
-Report integration issues in the [issue tracker](https://github.com/sergey08/nod-ha-integration/issues). This independent Home Assistant integration is distributed under the [MIT License](LICENSE). [Nod upstream](https://github.com/n8n-io/nod) is a separate project by n8n and retains its [Apache 2.0 license](https://github.com/n8n-io/nod/blob/nod-v0.10.3/LICENSE).
+Report integration issues in the [issue tracker](https://github.com/sergey08/nod-ha-integration/issues). This independent Home Assistant integration is distributed under the [MIT License](LICENSE). [Nod upstream](https://nod.n8n.io/) is a separate project by n8n and retains its [Apache 2.0 license](https://github.com/n8n-io/nod/blob/nod-v0.10.3/LICENSE).
 
 ## Español
+
+**Nod para Home Assistant** integra el [proyecto original Nod de n8n](https://nod.n8n.io/) en Home Assistant. Desde Ingress puedes conversar con Nod, programar tareas y conectar proveedores de modelos y herramientas MCP.
 
 La versión 1.0.0 de la integración de Home Assistant funciona con Nod upstream 0.10.3. Las versiones verificadas de las aplicaciones son Server `0.1.0-dev.35`, Browser `0.1.0-dev.7` y Workspace `0.1.0-dev.7`. Añade Nod en **Configuración → Dispositivos y servicios**. La integración puede instalar y emparejar las tres aplicaciones en una instalación nueva o adoptar un servidor Nod existente.
 
 <!-- ha-marketplace:exclude-start -->
 [![Abrir en Marketplace de Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
 <!-- ha-marketplace:exclude-end -->
+
+### Capturas
+
+![Chat de Nod en Home Assistant](docs/screenshots/chat.png)
+
+<details>
+<summary>Aplicaciones y conectores MCP</summary>
+
+![Aplicaciones y conectores MCP](docs/screenshots/apps.png)
+
+</details>
+
+<details>
+<summary>Canales de mensajería</summary>
+
+![Canales de mensajería](docs/screenshots/channels.png)
+
+</details>
+
+<details>
+<summary>Configuración de modelos</summary>
+
+![Configuración de modelos](docs/screenshots/models.png)
+
+</details>
 
 ### Requisitos e instalación
 
@@ -60,4 +114,4 @@ Supervisor detiene las aplicaciones y hace una copia parcial local antes de camb
 
 ### Soporte y licencias
 
-Comunica los problemas de la integración en el [registro de incidencias](https://github.com/sergey08/nod-ha-integration/issues). Esta integración independiente para Home Assistant se distribuye bajo la [licencia MIT](LICENSE). [Nod upstream](https://github.com/n8n-io/nod) es un proyecto independiente de n8n y conserva su [licencia Apache 2.0](https://github.com/n8n-io/nod/blob/nod-v0.10.3/LICENSE).
+Comunica los problemas de la integración en el [registro de incidencias](https://github.com/sergey08/nod-ha-integration/issues). Esta integración independiente para Home Assistant se distribuye bajo la [licencia MIT](LICENSE). [El proyecto original Nod](https://nod.n8n.io/) es un proyecto independiente de n8n y conserva su [licencia Apache 2.0](https://github.com/n8n-io/nod/blob/nod-v0.10.3/LICENSE).
