@@ -1,0 +1,34 @@
+name: Publish Nod integration 1.0.0
+on:
+  push:
+    branches: [release/nod-1.0.0]
+    paths: [.github/workflows/publish-nod-1.0.0.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'sergey08/nod-ha-integration'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 21e1800fd33c421f7ebd7ba894d3b73ae32ae920
+      - name: Verify main and passing checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: 21e1800fd33c421f7ebd7ba894d3b73ae32ae920
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/branches/main --jq .commit.sha)" = "$RELEASE_COMMIT"
+          gh api repos/$GITHUB_REPOSITORY | jq -e '.license.spdx_id == "MIT" and (.topics | length > 0)' >/dev/null
+          for workflow in check.yml validate.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$RELEASE_COMMIT&status=success&branch=main" | jq -e '.total_count > 0' >/dev/null
+          done
+          test "$(jq -r .version custom_components/nod/manifest.json)" = 1.0.0
+      - name: Publish the stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed -n '/^### English$/,$p' CHANGELOG.md > "$RUNNER_TEMP/nod-release-notes.md"
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target 21e1800fd33c421f7ebd7ba894d3b73ae32ae920 --title 'Nod for Home Assistant 1.0.0' --notes-file "$RUNNER_TEMP/nod-release-notes.md" --latest
