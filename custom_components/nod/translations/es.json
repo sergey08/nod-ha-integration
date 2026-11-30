@@ -10,12 +10,12 @@
       }
     },
     "abort": {
-      "no_server": "**Instala Nod Server para usar el chat en Home Assistant.**\n\n1. Abre el [catálogo de aplicaciones de Nod](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons%23feat%2Fnod-home-assistant) y confirma que quieres añadirlo en Home Assistant.\n2. En **Configuración → Aplicaciones**, instala **Nod Server**. En **Configuración** del servidor, activa `ingress_chat` y guarda. Inicia el servidor y pulsa **Abrir interfaz web**. Puedes abrir el chat desde Home Assistant sin publicar un puerto adicional.\n3. Vuelve a **Configurar** en Marketplace y selecciona el servidor instalado.\n\n**Nod Browser** añade navegación y capturas. **Nod Workspace** añade ejecución de código y generación de archivos. Instala y configura estos componentes si necesitas esas funciones. [Guía de configuración](https://github.com/sergey08/nod-ha-integration)",
+      "no_server": "**Instala Nod Server para usar el chat en Home Assistant.**\n\n1. Abre el [catálogo de aplicaciones de Nod]({catalog_url}) y confirma que quieres añadirlo en Home Assistant.\n2. En **Configuración → Aplicaciones**, instala **Nod Server**. En **Configuración** del servidor, activa `ingress_chat` y guarda. Inicia el servidor y pulsa **Abrir interfaz web**. Puedes abrir el chat desde Home Assistant sin publicar un puerto adicional.\n3. Vuelve a **Configurar** en Marketplace y selecciona el servidor instalado.\n\n**Nod Browser** añade navegación y capturas. **Nod Workspace** añade ejecución de código y generación de archivos. Instala y configura estos componentes si necesitas esas funciones. [Guía de configuración]({guide_url})",
       "already_configured": "Este servidor ya está configurado.",
       "supervisor_unavailable": "No se pudo consultar la lista de aplicaciones instaladas. Vuelve a intentarlo cuando Supervisor esté disponible."
     },
     "create_entry": {
-      "default": "Nod ya muestra las versiones de tus aplicaciones instaladas. Abre el chat desde **Configuración → Aplicaciones → Nod Server → Abrir interfaz web**.\n\nPara habilitar navegación y capturas con **Nod Browser**, o ejecución de código y creación de archivos con **Nod Workspace**, sigue la [guía de configuración](https://github.com/sergey08/nod-ha-integration)."
+      "default": "Nod ya muestra las versiones de tus aplicaciones instaladas. Abre el chat desde **Configuración → Aplicaciones → Nod Server → Abrir interfaz web**.\n\nPara habilitar navegación y capturas con **Nod Browser**, o ejecución de código y creación de archivos con **Nod Workspace**, sigue la [guía de configuración]({guide_url})."
     }
   }
 }

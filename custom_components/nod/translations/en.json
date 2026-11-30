@@ -10,12 +10,12 @@
       }
     },
     "abort": {
-      "no_server": "**Install Nod Server to use the chat in Home Assistant.**\n\n1. Open the [Nod app catalog](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons%23feat%2Fnod-home-assistant) and confirm adding it in Home Assistant.\n2. In **Settings → Apps**, install **Nod Server**. In the server's **Configuration** tab, enable `ingress_chat` and save. Start the server and select **Open Web UI**. You can open the chat from Home Assistant without publishing an additional port.\n3. Return to **Configure** in Marketplace and select the installed server.\n\n**Nod Browser** adds browsing and screenshots. **Nod Workspace** adds code execution and file generation. Install and configure these components if you need those features. [Setup guide](https://github.com/sergey08/nod-ha-integration)",
+      "no_server": "**Install Nod Server to use the chat in Home Assistant.**\n\n1. Open the [Nod app catalog]({catalog_url}) and confirm adding it in Home Assistant.\n2. In **Settings → Apps**, install **Nod Server**. In the server's **Configuration** tab, enable `ingress_chat` and save. Start the server and select **Open Web UI**. You can open the chat from Home Assistant without publishing an additional port.\n3. Return to **Configure** in Marketplace and select the installed server.\n\n**Nod Browser** adds browsing and screenshots. **Nod Workspace** adds code execution and file generation. Install and configure these components if you need those features. [Setup guide]({guide_url})",
       "already_configured": "Server already configured.",
       "supervisor_unavailable": "Could not read the installed apps. Try again when Supervisor is available."
     },
     "create_entry": {
-      "default": "Nod now shows the versions of your installed apps. Open the chat from **Settings → Apps → Nod Server → Open Web UI**.\n\nTo enable browsing and screenshots with **Nod Browser**, or code execution and file generation with **Nod Workspace**, follow the [setup guide](https://github.com/sergey08/nod-ha-integration)."
+      "default": "Nod now shows the versions of your installed apps. Open the chat from **Settings → Apps → Nod Server → Open Web UI**.\n\nTo enable browsing and screenshots with **Nod Browser**, or code execution and file generation with **Nod Workspace**, follow the [setup guide]({guide_url})."
     }
   }
 }
