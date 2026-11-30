@@ -1,10 +1,27 @@
+"""Verify discovery against the installed Supervisor inventory."""
+
 import runpy
 import unittest
 
-inventory = runpy.run_path("custom_components/nod/inventory.py")["inventory"]
+installed_servers = runpy.run_path(
+    "custom_components/nod/inventory.py"
+)["installed_servers"]
+
 
 class InventoryTest(unittest.TestCase):
-    def test_components_are_scoped_to_the_selected_server(self):
-        server = {"slug": "one_nod_native_preflight", "version": "1"}
-        foreign = {"slug": "two_nod_browser_preflight", "version": "2"}
-        self.assertEqual(inventory([server, foreign], "one"), {"Server": server, "Browser": None, "Workspace": None})
+    def test_lists_only_installed_servers(self):
+        apps = [
+            {"slug": "two_nod_native_preflight", "state": "stopped"},
+            {"slug": "one_nod_browser_preflight"},
+            {"slug": "two_nod_workspace_preflight"},
+            {"slug": "one_nod_native_preflight", "state": "started"},
+            {"slug": "three_nod_native_preflight_beta"},
+            {"slug": "_nod_native_preflight"},
+        ]
+        self.assertEqual(
+            installed_servers(apps),
+            ["one_nod_native_preflight", "two_nod_native_preflight"],
+        )
+
+    def test_no_server_in_a_workers_only_installation(self):
+        self.assertEqual(installed_servers([{"slug": "one_nod_browser_preflight"}]), [])
