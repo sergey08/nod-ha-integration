@@ -39,13 +39,16 @@ The integration shows the versions of your installed Nod apps. The supported set
 
 Use Home Assistant OS with Supervisor on an amd64 host. The integration requires Home Assistant 2026.9 or later. Use Marketplace from Home Assistant 2026.11, or HACS on earlier supported versions.
 
-If Nod is already installed, keep your existing apps and settings and go to step 3.
+If Nod already runs on this Home Assistant instance, keep your apps and their settings and go to step 4.
 
-1. In **Settings → Apps → Install app → ⋮ → Repositories**, add `https://github.com/sergey08/homeassistant-addons#feat/nod-home-assistant` yourself. Install **Nod Server**. Install **Nod Browser** or **Nod Workspace** if you want the corresponding optional features. The [app release 1.0.0](https://github.com/sergey08/homeassistant-addons/releases/tag/nod-apps-v1.0.0) identifies the supported app set.
-2. In the Server app's **Configuration**, enable `ingress_chat` for chat through Home Assistant Ingress with the standard configuration. Leave the private HTTPS port unassigned. Start Nod Server and select **Open Web UI** from its **Info** tab. Enable **Show in sidebar** if you want quick access.
-3. Install or update the **Nod** integration in Marketplace or HACS and restart Home Assistant if prompted. Go to **Settings → Devices & services → Add integration → Nod** and select the installed server. An existing Nod entry keeps its associated apps and version sensors when you update the integration.
+1. **Add the app catalog.** Open the [Nod app catalog](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons%23feat%2Fnod-home-assistant) and confirm **Add** in Home Assistant. You can also paste `https://github.com/sergey08/homeassistant-addons#feat/nod-home-assistant` in **Settings → Apps → Install app → ⋮ → Repositories**.
+2. **Install Nod Server.** In the app store, search for **Nod** to see Server, Browser and Workspace. Open **Nod Server** and select **Install**. Server is enough for chat.
+3. **Open the chat.** Under **Nod Server → Configuration**, turn on `ingress_chat`, leave the optional private HTTPS port unassigned, and save. In **Info**, select **Start → Open Web UI**. You can also enable **Show in sidebar** and **Start on boot** there.
+4. **Install and configure the Nod integration.** Add the repository in Marketplace or HACS and install **Nod**. Restart Home Assistant if prompted. Go to **Settings → Devices & services → Add integration → Nod** and select the installed server. The integration shows app versions. If the integration already has an entry for this server, updating the integration preserves that entry and its sensors.
 
 ### Optional Browser and Workspace
+
+Install **Nod Browser** to browse the web and capture screenshots. Install **Nod Workspace** to run code and generate files. Each app can be enabled separately.
 
 Configure each feature yourself in **Settings → Apps**. To get an internal hostname, take the app ID from its Home Assistant details URL and replace each underscore with a hyphen. Generate a different random key for each worker, using 64 hexadecimal characters. Keep the keys private.
 
@@ -103,13 +106,16 @@ La integración muestra las versiones de las aplicaciones Nod instaladas. El con
 
 Usa Home Assistant OS con Supervisor en un equipo amd64. La integración requiere Home Assistant 2026.9 o posterior. Usa Marketplace a partir de Home Assistant 2026.11 o HACS en las versiones compatibles anteriores.
 
-Si ya tienes Nod, conserva las aplicaciones instaladas y su configuración y ve al paso 3.
+Si Nod ya funciona en este Home Assistant, conserva tus aplicaciones y sus ajustes y pasa al paso 4.
 
-1. En **Configuración → Aplicaciones → Instalar aplicación → ⋮ → Repositorios**, añade manualmente `https://github.com/sergey08/homeassistant-addons#feat/nod-home-assistant`. Instala **Nod Server**. Instala **Nod Browser** o **Nod Workspace** si quieres usar sus funciones opcionales. La [release 1.0.0 de las aplicaciones](https://github.com/sergey08/homeassistant-addons/releases/tag/nod-apps-v1.0.0) identifica el conjunto compatible.
-2. En **Configuración** de la aplicación Server, activa `ingress_chat` para usar el chat mediante Ingress de Home Assistant con la configuración habitual. Deja sin asignar el puerto HTTPS privado. Inicia Nod Server y pulsa **Abrir interfaz web** en la pestaña **Información**. Activa **Mostrar en la barra lateral** si quieres un acceso directo.
-3. Instala o actualiza la **integración Nod** desde Marketplace o HACS y reinicia Home Assistant si te lo solicita. Ve a **Configuración → Dispositivos y servicios → Añadir integración → Nod** y selecciona el servidor instalado. Si ya tienes una entrada de Nod, conserva sus aplicaciones asociadas y sus sensores de versión al actualizar la integración.
+1. **Añade el catálogo de aplicaciones.** Abre el [catálogo de Nod](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons%23feat%2Fnod-home-assistant) y confirma **Añadir** en Home Assistant. También puedes pegar `https://github.com/sergey08/homeassistant-addons#feat/nod-home-assistant` en **Configuración → Aplicaciones → Instalar aplicación → ⋮ → Repositorios**.
+2. **Instala Nod Server.** En la tienda de aplicaciones, busca **Nod** para ver Server, Browser y Workspace. Abre **Nod Server** y pulsa **Instalar**. Para el chat basta con Server.
+3. **Abre el chat.** En **Nod Server → Configuración**, activa `ingress_chat`, deja sin asignar el puerto HTTPS privado opcional y guarda. En **Información**, pulsa **Iniciar → Abrir interfaz web**. Allí también puedes activar **Mostrar en la barra lateral** e **Iniciar en el arranque**.
+4. **Instala y configura la integración Nod.** Añade el repositorio en Marketplace o HACS e instala **Nod**. Reinicia Home Assistant si te lo solicita. Ve a **Configuración → Dispositivos y servicios → Añadir integración → Nod** y selecciona el servidor instalado. La integración muestra las versiones de las aplicaciones. Si ya tienes una entrada de Nod para ese servidor, al actualizar la integración se conservan la entrada y sus sensores.
 
 ### Browser y Workspace opcionales
+
+Instala **Nod Browser** para que Nod navegue por la web y haga capturas. Instala **Nod Workspace** para ejecutar código y generar archivos. Puedes activar cada aplicación por separado.
 
 Configura cada función desde **Configuración → Aplicaciones**. Para obtener el nombre de host interno, toma el identificador de la URL de detalles de la aplicación y sustituye cada guion bajo por un guion. Genera una clave aleatoria distinta para cada componente, de 64 caracteres hexadecimales. Guarda las claves en privado.
 
