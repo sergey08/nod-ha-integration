@@ -1,0 +1,110 @@
+"""Exercise successful activation and partial-failure recovery."""
+import sys
+import unittest
+from dataclasses import dataclass, replace
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+
+from aiohasupervisor import SupervisorError
+
+# Import the adapter without loading Home Assistant via the integration package.
+package = ModuleType("nod_test")
+package.__path__ = [str(Path("custom_components/nod").resolve())]
+sys.modules[package.__name__] = package
+from nod_test.pairing_supervisor import PairingError, activate_worker, available_workers
+
+SERVER = "abc_nod_native_preflight"
+BROWSER = "abc_nod_browser_preflight"
+WORKSPACE = "abc_nod_workspace_preflight"
+
+
+@dataclass
+class App:
+    slug: str
+    options: dict
+    state: str = "started"
+    protected: bool = True
+
+
+class Supervisor:
+    def __init__(self):
+        self.apps = {
+            SERVER: App(SERVER, {"https_enabled": True, "https_access_token": "private"}),
+            BROWSER: App(BROWSER, {"remote_enabled": False}, state="stopped"),
+            WORKSPACE: App(WORKSPACE, {"command_enabled": False}, state="stopped"),
+        }
+        self.fail_once = None
+        self.actions = []
+
+    async def list(self):
+        return list(self.apps.values())
+
+    async def addon_info(self, slug):
+        return self.apps[slug]
+
+    async def addon_config_validate(self, slug, config):
+        return SimpleNamespace(valid=True)
+
+    async def set_addon_options(self, slug, options):
+        self.apps[slug] = replace(self.apps[slug], options=options.to_dict()["options"])
+        self.actions.append(("write", slug))
+        if self.fail_once == ("write", slug):
+            self.fail_once = None
+            raise TimeoutError
+
+    async def restart_addon(self, slug):
+        self.actions.append(("restart", slug))
+        if self.fail_once == ("restart", slug):
+            self.fail_once = None
+            self.apps[slug] = replace(self.apps[slug], state="stopped")
+            raise SupervisorError("synthetic start failure")
+
+    async def start_addon(self, slug):
+        self.actions.append(("start", slug))
+        self.apps[slug] = replace(self.apps[slug], state="started")
+
+    async def stop_addon(self, slug):
+        self.actions.append(("stop", slug))
+        self.apps[slug] = replace(self.apps[slug], state="stopped")
+
+
+class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
+    async def test_detect_and_activate_independently(self):
+        addons = Supervisor()
+        self.assertEqual(await available_workers(addons, "other"), [])
+        self.assertEqual(await available_workers(addons, "abc"), ["browser", "workspace"])
+        await activate_worker(addons, "abc", "browser")
+        self.assertEqual(addons.apps[WORKSPACE].state, "stopped")
+        await activate_worker(addons, "abc", "workspace")
+        server = addons.apps[SERVER].options
+        self.assertEqual(server["https_access_token"], "private")
+        self.assertNotEqual(server["browser_key"], server["workspace_key"])
+        self.assertEqual(server["browser_key"], addons.apps[BROWSER].options["remote_key"])
+        self.assertEqual(server["workspace_key"], addons.apps[WORKSPACE].options["remote_key"])
+
+        actions = list(addons.actions)
+        await activate_worker(addons, "abc", "workspace")
+        self.assertEqual(addons.actions, actions)
+
+    async def test_rollback_after_server_restart_fails(self):
+        addons = Supervisor()
+        before = dict(addons.apps)
+        addons.fail_once = ("restart", SERVER)
+        with self.assertRaisesRegex(PairingError, "^rolled_back$"):
+            await activate_worker(addons, "abc", "browser")
+        self.assertEqual(addons.apps, before)
+
+    async def test_rollback_when_a_write_times_out_after_applying(self):
+        addons = Supervisor()
+        before = dict(addons.apps)
+        addons.fail_once = ("write", SERVER)
+        with self.assertRaisesRegex(PairingError, "^rolled_back$"):
+            await activate_worker(addons, "abc", "browser")
+        self.assertEqual(addons.apps, before)
+
+    async def test_refuse_unprotected_worker(self):
+        addons = Supervisor()
+        addons.apps[BROWSER] = replace(addons.apps[BROWSER], protected=False)
+        with self.assertRaisesRegex(PairingError, "^worker_unprotected$"):
+            await activate_worker(addons, "abc", "browser")
+        self.assertEqual(addons.actions, [])

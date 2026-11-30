@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.3-beta.1
+
+### English
+
+- Detect installed Browser and Workspace apps and configure either component when an administrator confirms activation in Nod settings.
+- Store independent credentials and restore the previous settings if Supervisor cannot apply the configuration.
+
+### Español
+
+- Detecta Browser y Workspace instalados y configura cada componente cuando un administrador confirma la activación en los ajustes de Nod.
+- Conserva claves independientes y recupera los ajustes previos cuando Supervisor no puede aplicar la configuración.
+
 ## 1.0.2
 
 ### English
