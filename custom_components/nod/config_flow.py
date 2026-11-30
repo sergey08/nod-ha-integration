@@ -1,9 +1,10 @@
 """Adopt a Nod Server already installed through Home Assistant Supervisor."""
 
 import voluptuous as vol
+from aiohasupervisor import SupervisorError
 
 from homeassistant import config_entries
-from homeassistant.components.hassio.coordinator import get_addons_list
+from homeassistant.components.hassio.handler import get_supervisor_client
 
 from .inventory import ROLES, installed_servers
 
@@ -15,7 +16,11 @@ class NodFlow(config_entries.ConfigFlow, domain="nod"):
 
     async def async_step_user(self, user_input=None):
         """Select a server from Supervisor's installed app inventory."""
-        servers = installed_servers(get_addons_list(self.hass))
+        try:
+            apps = await get_supervisor_client(self.hass).addons.list()
+        except (SupervisorError, TimeoutError):
+            return self.async_abort(reason="supervisor_unavailable")
+        servers = installed_servers({"slug": app.slug} for app in apps)
         if not servers:
             return self.async_abort(reason="no_server")
 

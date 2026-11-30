@@ -11,7 +11,8 @@
     },
     "abort": {
       "no_server": "Install Nod Server in Settings → Apps, then add the Nod integration again.",
-      "already_configured": "Server already configured."
+      "already_configured": "Server already configured.",
+      "supervisor_unavailable": "Could not read the installed apps. Try again when Supervisor is available."
     }
   }
 }

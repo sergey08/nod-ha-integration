@@ -11,7 +11,8 @@
     },
     "abort": {
       "no_server": "Instala Nod Server en Configuración → Aplicaciones y vuelve a añadir la integración Nod.",
-      "already_configured": "Este servidor ya está configurado."
+      "already_configured": "Este servidor ya está configurado.",
+      "supervisor_unavailable": "No se pudo consultar la lista de aplicaciones instaladas. Vuelve a intentarlo cuando Supervisor esté disponible."
     }
   }
 }
