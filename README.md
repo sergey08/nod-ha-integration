@@ -47,7 +47,7 @@ If Nod is already installed, keep your existing apps and settings and go to step
 
 ### Optional Browser and Workspace
 
-Configure each feature yourself in **Settings → Apps**. Use the internal hostnames shown in Home Assistant's app information. Generate a different random key for each worker, using 64 hexadecimal characters. Keep the keys private.
+Configure each feature yourself in **Settings → Apps**. To get an internal hostname, take the app ID from its Home Assistant details URL and replace each underscore with a hyphen. Generate a different random key for each worker, using 64 hexadecimal characters. Keep the keys private.
 
 | To enable | In the worker's configuration | In Nod Server's configuration |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ Si ya tienes Nod, conserva las aplicaciones instaladas y su configuración y ve 
 
 ### Browser y Workspace opcionales
 
-Configura cada función desde **Configuración → Aplicaciones**. Usa los nombres de host internos indicados en la información de las aplicaciones de Home Assistant. Genera una clave aleatoria distinta para cada componente, de 64 caracteres hexadecimales. Guarda las claves en privado.
+Configura cada función desde **Configuración → Aplicaciones**. Para obtener el nombre de host interno, toma el identificador de la URL de detalles de la aplicación y sustituye cada guion bajo por un guion. Genera una clave aleatoria distinta para cada componente, de 64 caracteres hexadecimales. Guarda las claves en privado.
 
 | Para activar | En la configuración del componente | En la configuración de Nod Server |
 | --- | --- | --- |
