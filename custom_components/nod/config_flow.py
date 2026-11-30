@@ -12,7 +12,6 @@ from .inventory import ROLES, installed_servers
 APP_CATALOG_URL = (
     "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/"
     "?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons"
-    "%23feat%2Fnod-home-assistant"
 )
 SETUP_GUIDE_URL = "https://github.com/sergey08/nod-ha-integration"
 
