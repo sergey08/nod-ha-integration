@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2
+
+### English
+
+- Use the unified Home Assistant app catalog for installation. App versions remain 1.0.0.
+
+### Español
+
+- Utiliza el catálogo unificado de aplicaciones de Home Assistant para la instalación. Las aplicaciones mantienen la versión 1.0.0.
+
 ## 1.0.1
 
 ### English
