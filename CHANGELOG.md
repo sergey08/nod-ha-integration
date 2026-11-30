@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1
+
+### English
+
+- Adopt an installed Nod Server and report app versions. Manage installation, pairing, startup, backups and updates directly in Home Assistant.
+- Keep Browser and Workspace features opt-in in the app settings. The app release stays at `1.0.0`.
+
+### Español
+
+- Adopta un Nod Server instalado y muestra las versiones de las aplicaciones. Gestiona la instalación, el emparejamiento, el arranque, las copias y las actualizaciones desde Home Assistant.
+- Browser y Workspace se activan de forma opcional desde las aplicaciones. La versión de las aplicaciones sigue siendo `1.0.0`.
+
 ## 1.0.0
 
 ### English
