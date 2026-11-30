@@ -1,0 +1,20 @@
+name: Publish Nod 1.0.1-beta.3
+on:
+  push:
+    branches: [publish/nod-1.0.1-beta.3]
+    paths: [.github/workflows/publish-nod-beta.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Publish the tested beta
+        run: |
+          gh release create v1.0.1-beta.3 --repo "$GITHUB_REPOSITORY" \
+            --prerelease --latest=false --target "5bb79e29a359d0f91a88ea13603e23e74d0d257d" \
+            --title "Nod integration 1.0.1-beta.3" \
+            --notes $'## English\n\nTest the setup guide shown when Nod Server is missing and after adopting an installed server.\n\n## Español\n\nPrueba la guía que aparece cuando falta Nod Server y después de seleccionar un servidor instalado.'
