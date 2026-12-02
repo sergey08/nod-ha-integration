@@ -4,6 +4,7 @@ import unittest
 from dataclasses import dataclass, replace
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from aiohasupervisor import SupervisorError
 
@@ -24,6 +25,7 @@ class App:
     options: dict
     state: str = "started"
     protected: bool = True
+    stdin: bool = False
 
 
 class Supervisor:
@@ -108,3 +110,21 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(PairingError, "^worker_unprotected$"):
             await activate_worker(addons, "abc", "browser")
         self.assertEqual(addons.actions, [])
+
+
+    async def test_store_private_pairing_and_restore_after_restart_failure(self):
+        addons = Supervisor()
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True)
+        client = SimpleNamespace(addons=addons)
+        mocked = AsyncMock()
+        with patch("nod_test.pairing_supervisor.write_private_pairing", mocked):
+            await activate_worker(addons, "abc", "browser", supervisor=client)
+            browser_pair = mocked.await_args.args[2]["browser"]
+            self.assertEqual(browser_pair["key"], addons.apps[BROWSER].options["remote_key"])
+
+            addons.fail_once = ("restart", SERVER)
+            with self.assertRaisesRegex(PairingError, "^rolled_back$"):
+                await activate_worker(addons, "abc", "workspace", supervisor=client)
+
+            self.assertIn("workspace", mocked.await_args_list[-2].args[2])
+            self.assertEqual(mocked.await_args.args[2], {"browser": browser_pair})

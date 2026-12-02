@@ -5,6 +5,7 @@ from aiohasupervisor.models.addons import AddonsOptions
 
 from .inventory import ROLES as APP_ROLES
 from .pairing import ROLES, plan_pairing
+from .pairing_channel import PairingChannelError, write_private_pairing
 
 SUPERVISOR_ERRORS = (SupervisorError, TimeoutError)
 
@@ -32,7 +33,19 @@ async def _apply_runtime(addons, app, restart):
         raise PairingError("startup_failed")
 
 
-async def activate_worker(addons, prefix, role):
+def _managed_pairings(options):
+    """Translate the existing Supervisor options to the private format."""
+    pairings = {}
+    for role, (_, enabled, host, key) in ROLES.items():
+        is_enabled = options.get(enabled, False)
+        address = options.get(host)
+        credential = options.get(key)
+        if is_enabled or (address and credential):
+            pairings[role] = {"enabled": is_enabled, "host": address, "key": credential}
+    return pairings
+
+
+async def activate_worker(addons, prefix, role, *, supervisor=None):
     """Configure one installed worker and restore previous options on failure."""
     server_slug = f"{prefix}_{APP_ROLES['Server']}"
     worker_slug = f"{prefix}_{ROLES[role][0]}"
@@ -63,6 +76,12 @@ async def activate_worker(addons, prefix, role):
             if not validation.valid:
                 raise PairingError("invalid_options")
 
+    # During migration the existing Supervisor options remain available for
+    # fallback and for restoring the previous private configuration.
+    use_private = supervisor is not None and server.stdin
+    if use_private and server.state != "started":
+        raise PairingError("apps_busy")
+    attempted_private = False
     writes = []
     runtime = []
     try:
@@ -75,13 +94,28 @@ async def activate_worker(addons, prefix, role):
             writes.append((app, config))
             await addons.set_addon_options(app.slug, AddonsOptions(config=config))
 
+        if use_private:
+            attempted_private = True
+            await write_private_pairing(
+                supervisor, server_slug, _managed_pairings(changes[1][1])
+            )
+
         for app, config in changes:
             if app.state != "started" or config != app.options:
                 runtime.append(app)
                 await _apply_runtime(addons, app, config != app.options)
-    except (*SUPERVISOR_ERRORS, PairingError):
+    except (*SUPERVISOR_ERRORS, PairingError, PairingChannelError):
+        private_recovered = True
+        if attempted_private:
+            try:
+                await write_private_pairing(
+                    supervisor, server_slug, _managed_pairings(server.options)
+                )
+            except PairingChannelError:
+                private_recovered = False
         recovered = await _restore(addons, writes, runtime)
-        raise PairingError("rolled_back" if recovered else "recovery_required") from None
+        reason = "rolled_back" if recovered and private_recovered else "recovery_required"
+        raise PairingError(reason) from None
 
 
 async def _restore(addons, writes, runtime):

@@ -73,7 +73,8 @@ class NodOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input=None):
         """Show the installed optional components."""
-        self.addons = get_supervisor_client(self.hass).addons
+        self.supervisor = get_supervisor_client(self.hass)
+        self.addons = self.supervisor.addons
         self.prefix = self.config_entry.data["prefix"]
         try:
             roles = await available_workers(self.addons, self.prefix)
@@ -99,7 +100,9 @@ class NodOptionsFlow(config_entries.OptionsFlow):
             # Browser and Workspace share the server options, even across flows.
             locks = self.hass.data.setdefault("nod_pairing_locks", {})
             async with locks.setdefault(self.prefix, Lock()):
-                return await activate_worker(self.addons, self.prefix, role)
+                return await activate_worker(
+                    self.addons, self.prefix, role, supervisor=self.supervisor
+                )
 
         try:
             # Closing the dialog must not interrupt a Supervisor transaction.
