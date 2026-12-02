@@ -45,7 +45,7 @@ def _managed_pairings(options):
     return pairings
 
 
-async def activate_worker(addons, prefix, role, *, supervisor=None, read_logs=None):
+async def activate_worker(addons, prefix, role, *, supervisor=None, read_logs=None, journal=None):
     """Configure one installed worker and restore previous options on failure."""
     server_slug = f"{prefix}_{APP_ROLES['Server']}"
     worker_slug = f"{prefix}_{ROLES[role][0]}"
@@ -68,7 +68,7 @@ async def activate_worker(addons, prefix, role, *, supervisor=None, read_logs=No
         if supervisor is None or not server.stdin or server.state != "started":
             raise PairingError("apps_busy")
         return await _activate_private_worker(
-            addons, supervisor, read_logs, server, worker, prefix, role, installed
+            addons, supervisor, read_logs, server, worker, prefix, role, installed, journal
         )
 
     try:
@@ -163,22 +163,30 @@ async def _restore(addons, writes, runtime):
     return not failed
 
 
-async def _activate_private_worker(addons, supervisor, read_logs, server, worker, prefix, role, installed):
+async def _activate_private_worker(addons, supervisor, read_logs, server, worker, prefix, role, installed, journal):
     """Update a single worker without reading the server's private keys."""
     _, enabled, host, key = ROLES[role]
-    old_key = worker.options.get("remote_key") or ""
+    worker_private = worker.schema is not None and not any(
+        field.get("name") == "remote_key" for field in worker.schema
+    )
+    if worker_private and (journal is None or not worker.stdin):
+        raise PairingError("recovery_required")
+    stored = await journal.get(role) if journal else None
+    old_key = worker.options.get("remote_key") or (stored or {}).get("remote_key") or ""
+    worker_options = worker.options | (stored or {})
     synthetic_server = {key: old_key} if old_key else {}
     try:
         server_patch, worker_patch = plan_pairing(
-            prefix, role, installed, synthetic_server, worker.options
+            prefix, role, installed, synthetic_server, worker_options
         )
     except ValueError:
         raise PairingError("credential_conflict") from None
 
     config = worker.options | worker_patch
-    validation = await addons.addon_config_validate(worker.slug, config)
-    if not validation.valid:
-        raise PairingError("invalid_options")
+    if not worker_private:
+        validation = await addons.addon_config_validate(worker.slug, config)
+        if not validation.valid:
+            raise PairingError("invalid_options")
     pairing = {
         role: {
             "enabled": True,
@@ -187,13 +195,17 @@ async def _activate_private_worker(addons, supervisor, read_logs, server, worker
         }
     }
     changed = config != worker.options
+    if journal:
+        await journal.save(role, worker_patch)
     try:
         if (await addons.addon_info(worker.slug)).options != worker.options:
             raise PairingError("apps_busy")
-        if changed:
+        if changed and not worker_private:
             await addons.set_addon_options(worker.slug, AddonsOptions(config=config))
-        private_worker = worker.stdin and bool(worker.schema)
+        private_worker = worker.stdin
         if private_worker:
+            if worker.state != "started":
+                await _apply_runtime(addons, worker, restart=False)
             await write_private_worker(
                 supervisor, worker.slug, worker_patch, read_logs=read_logs
             )

@@ -170,3 +170,22 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(PairingError, "^recovery_required$"):
                 await activate_worker(addons, "abc", "browser", supervisor=SimpleNamespace(addons=addons))
         self.assertTrue(addons.apps[BROWSER].options["remote_key"])
+
+    async def test_private_worker_retries_same_key_after_uncertain_send(self):
+        addons = Supervisor()
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[])
+        addons.apps[BROWSER] = replace(addons.apps[BROWSER], stdin=True, schema=[])
+        client = SimpleNamespace(addons=addons)
+        memory = {}
+        journal = SimpleNamespace(
+            get=AsyncMock(side_effect=lambda role: memory.get(role)),
+            save=AsyncMock(side_effect=lambda role, data: memory.update({role: dict(data)})),
+        )
+        from nod_test.pairing_channel import PairingChannelError
+        with patch("nod_test.pairing_supervisor.write_private_worker", AsyncMock(side_effect=[PairingChannelError(), None])) as send, patch("nod_test.pairing_supervisor.write_private_pairing", AsyncMock()):
+            with self.assertRaisesRegex(PairingError, "^recovery_required$"):
+                await activate_worker(addons, "abc", "browser", supervisor=client, journal=journal)
+            first_key = memory["browser"]["remote_key"]
+            await activate_worker(addons, "abc", "browser", supervisor=client, journal=journal)
+            self.assertEqual(send.await_args.args[2]["remote_key"], first_key)
+            self.assertEqual(memory["browser"]["remote_key"], first_key)

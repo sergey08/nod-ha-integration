@@ -6,11 +6,13 @@ import voluptuous as vol
 from aiohasupervisor import SupervisorError
 
 from homeassistant import config_entries
+from homeassistant.helpers.storage import Store
 from homeassistant.components.hassio.const import DATA_COMPONENT
 from homeassistant.components.hassio.handler import HassioAPIError, get_supervisor_client
 
 from .inventory import ROLES, installed_servers
 from .pairing_channel import PairingChannelError
+from .pairing_journal import PairingJournal
 from .pairing_supervisor import (
     SUPERVISOR_ERRORS,
     PairingError,
@@ -114,6 +116,7 @@ class NodOptionsFlow(config_entries.OptionsFlow):
                 return await activate_worker(
                     self.addons, self.prefix, role, supervisor=self.supervisor,
                     read_logs=self._async_read_pairing_logs,
+                    journal=PairingJournal(Store(self.hass, 1, f"nod.pairing.{self.config_entry.entry_id}", private=True)),
                 )
 
         try:
