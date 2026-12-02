@@ -22,15 +22,33 @@ async def write_private_pairing(supervisor, slug, pairings, *, read_logs=None, v
         raise PairingChannelError("unsupported pairing message version")
     if version == 2 and len(pairings) != 1:
         raise PairingChannelError("expected exactly one worker")
+    return await _send_and_confirm(
+        supervisor, slug, {"version": version, "pairings": pairings},
+        "NOD_PAIRING", read_logs,
+    )
+
+
+async def write_private_worker(supervisor, slug, options, *, read_logs=None):
+    """Update an isolated worker and verify its private settings were saved."""
+    if not re.fullmatch(r"[a-z0-9]+_nod_(browser|workspace)_preflight", slug):
+        raise PairingChannelError("invalid worker identity")
+    if not callable(read_logs):
+        raise PairingChannelError("pairing receipt transport is unavailable")
+    return await _send_and_confirm(
+        supervisor, slug, {"version": 1, "options": options},
+        "NOD_WORKER_PAIRING", read_logs,
+    )
+
+
+async def _send_and_confirm(supervisor, slug, message, marker, read_logs):
     request_id = uuid4().hex
     payload = json.dumps(
-        {"version": version, "id": request_id, "pairings": pairings},
-        separators=(",", ":"),
+        {**message, "id": request_id}, separators=(",", ":")
     ).encode()
     if len(payload) > 2048:
         raise PairingChannelError("pairing configuration exceeds message limit")
     receipt = re.compile(
-        r"(?:^|\s)NOD_PAIRING_(COMMITTED|REJECTED) " + request_id + r"$",
+        r"(?:^|\s)" + marker + r"_(COMMITTED|REJECTED) " + request_id + r"$",
         re.MULTILINE,
     )
 

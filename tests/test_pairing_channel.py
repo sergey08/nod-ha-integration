@@ -14,6 +14,7 @@ from aiohttp.test_utils import TestServer
 
 channel = runpy.run_path("custom_components/nod/pairing_channel.py")
 write_pairing = channel["write_private_pairing"]
+write_worker = channel["write_private_worker"]
 ChannelError = channel["PairingChannelError"]
 SERVER = "abc_nod_native_preflight"
 
@@ -125,3 +126,23 @@ class PairingChannelTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ChannelError, "exactly one worker"):
             await write_pairing(client, SERVER, {"browser": {}, "workspace": {}}, read_logs=AsyncMock(), version=2)
         client.addons.write_addon_stdin.assert_not_awaited()
+
+    async def test_worker_configuration_waits_for_worker_receipt(self):
+        client = SimpleNamespace(addons=SimpleNamespace(write_addon_stdin=AsyncMock()))
+        seen = []
+
+        async def send(slug, payload):
+            seen.append(json.loads(payload))
+
+        async def read_logs(*args, **kwargs):
+            return "NOD_WORKER_PAIRING_COMMITTED " + seen[0]["id"]
+
+        client.addons.write_addon_stdin.side_effect = send
+        options = {"remote_enabled": True, "remote_key": "a" * 64, "server_host": "abc-nod-native-preflight"}
+        await write_worker(client, "abc_nod_browser_preflight", options, read_logs=read_logs)
+        self.assertEqual(seen[0]["options"], options)
+        self.assertEqual(seen[0]["version"], 1)
+
+    async def test_worker_channel_rejects_unrelated_addon(self):
+        with self.assertRaisesRegex(ChannelError, "worker identity"):
+            await write_worker(None, "abc_mosquitto", {}, read_logs=AsyncMock())
