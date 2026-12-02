@@ -5,7 +5,7 @@ from aiohasupervisor.models.addons import AddonsOptions
 
 from .inventory import ROLES as APP_ROLES
 from .pairing import ROLES, plan_pairing
-from .pairing_channel import PairingChannelError, write_private_pairing
+from .pairing_channel import PairingChannelError, write_private_pairing, write_private_worker
 
 SUPERVISOR_ERRORS = (SupervisorError, TimeoutError)
 
@@ -192,10 +192,15 @@ async def _activate_private_worker(addons, supervisor, read_logs, server, worker
             raise PairingError("apps_busy")
         if changed:
             await addons.set_addon_options(worker.slug, AddonsOptions(config=config))
+        private_worker = worker.stdin and bool(worker.schema)
+        if private_worker:
+            await write_private_worker(
+                supervisor, worker.slug, worker_patch, read_logs=read_logs
+            )
         await write_private_pairing(
             supervisor, server.slug, pairing, read_logs=read_logs, version=2
         )
-        await _apply_runtime(addons, worker, restart=changed)
+        await _apply_runtime(addons, worker, restart=changed or private_worker)
         await _apply_runtime(addons, server, restart=True)
     except (*SUPERVISOR_ERRORS, PairingError, PairingChannelError):
         # Without a read-back channel the previous private state is unknown.

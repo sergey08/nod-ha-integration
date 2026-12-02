@@ -150,3 +150,23 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(PairingError, "^recovery_required$"):
                 await activate_worker(addons, "abc", "browser", supervisor=SimpleNamespace(addons=addons))
         self.assertTrue(addons.apps[BROWSER].options["remote_key"])
+
+    async def test_private_worker_writes_both_peers_before_restart(self):
+        addons = Supervisor()
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[])
+        addons.apps[BROWSER] = replace(addons.apps[BROWSER], stdin=True, schema=[{"name": "remote_key"}])
+        client = SimpleNamespace(addons=addons)
+        with patch("nod_test.pairing_supervisor.write_private_worker", AsyncMock()) as worker_send, patch("nod_test.pairing_supervisor.write_private_pairing", AsyncMock()) as server_send:
+            await activate_worker(addons, "abc", "browser", supervisor=client)
+        self.assertEqual(worker_send.await_args.args[2]["remote_key"], server_send.await_args.args[2]["browser"]["key"])
+        self.assertIn(("restart", SERVER), addons.actions)
+
+    async def test_private_worker_failure_requests_recovery(self):
+        addons = Supervisor()
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[])
+        addons.apps[BROWSER] = replace(addons.apps[BROWSER], stdin=True, schema=[{"name": "remote_key"}])
+        from nod_test.pairing_channel import PairingChannelError
+        with patch("nod_test.pairing_supervisor.write_private_worker", AsyncMock(side_effect=PairingChannelError())):
+            with self.assertRaisesRegex(PairingError, "^recovery_required$"):
+                await activate_worker(addons, "abc", "browser", supervisor=SimpleNamespace(addons=addons))
+        self.assertTrue(addons.apps[BROWSER].options["remote_key"])
