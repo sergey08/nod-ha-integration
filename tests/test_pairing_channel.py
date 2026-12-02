@@ -103,3 +103,25 @@ class PairingChannelTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, ["text/plain, */*", "*/*"])
         self.assertEqual(len(received), 1)
         self.assertEqual(received[0]["pairings"], {})
+
+    async def test_partial_update_includes_only_one_worker(self):
+        client = SimpleNamespace(addons=SimpleNamespace(write_addon_stdin=AsyncMock()))
+        seen = []
+
+        async def send(slug, payload):
+            seen.append(json.loads(payload))
+
+        async def read_logs(*args, **kwargs):
+            return "NOD_PAIRING_COMMITTED " + seen[0]["id"]
+
+        client.addons.write_addon_stdin.side_effect = send
+        pairing = {"browser": {"enabled": True, "host": "abc-nod-browser-preflight", "key": "a" * 64}}
+        await write_pairing(client, SERVER, pairing, read_logs=read_logs, version=2)
+        self.assertEqual(seen[0]["version"], 2)
+        self.assertEqual(seen[0]["pairings"], pairing)
+
+    async def test_partial_update_rejects_multiple_workers_before_send(self):
+        client = SimpleNamespace(addons=SimpleNamespace(write_addon_stdin=AsyncMock()))
+        with self.assertRaisesRegex(ChannelError, "exactly one worker"):
+            await write_pairing(client, SERVER, {"browser": {}, "workspace": {}}, read_logs=AsyncMock(), version=2)
+        client.addons.write_addon_stdin.assert_not_awaited()

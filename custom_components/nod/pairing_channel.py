@@ -12,15 +12,19 @@ class PairingChannelError(Exception):
     """Report a channel failure without including private configuration."""
 
 
-async def write_private_pairing(supervisor, slug, pairings, *, read_logs=None):
+async def write_private_pairing(supervisor, slug, pairings, *, read_logs=None, version=1):
     """Submit one configuration and await its matching receipt."""
     if not re.fullmatch(r"[a-z0-9]+_nod_native_preflight", slug):
         raise PairingChannelError("invalid server identity")
     if not callable(read_logs):
         raise PairingChannelError("pairing receipt transport is unavailable")
+    if version not in (1, 2):
+        raise PairingChannelError("unsupported pairing message version")
+    if version == 2 and len(pairings) != 1:
+        raise PairingChannelError("expected exactly one worker")
     request_id = uuid4().hex
     payload = json.dumps(
-        {"version": 1, "id": request_id, "pairings": pairings},
+        {"version": version, "id": request_id, "pairings": pairings},
         separators=(",", ":"),
     ).encode()
     if len(payload) > 2048:
