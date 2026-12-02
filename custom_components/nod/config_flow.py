@@ -6,9 +6,11 @@ import voluptuous as vol
 from aiohasupervisor import SupervisorError
 
 from homeassistant import config_entries
-from homeassistant.components.hassio.handler import get_supervisor_client
+from homeassistant.components.hassio.const import DATA_COMPONENT
+from homeassistant.components.hassio.handler import HassioAPIError, get_supervisor_client
 
 from .inventory import ROLES, installed_servers
+from .pairing_channel import PairingChannelError
 from .pairing_supervisor import (
     SUPERVISOR_ERRORS,
     PairingError,
@@ -92,6 +94,15 @@ class NodOptionsFlow(config_entries.OptionsFlow):
         """Confirm activation of Nod Workspace."""
         return await self._async_confirm("workspace", user_input)
 
+    async def _async_read_pairing_logs(self, path, *, params):
+        """Read plain logs through Core's Supervisor transport."""
+        try:
+            return await self.hass.data[DATA_COMPONENT].send_command(
+                path, method="get", return_text=True, params=params,
+            )
+        except HassioAPIError:
+            raise PairingChannelError("pairing persistence could not be verified") from None
+
     async def _async_confirm(self, role, user_input):
         if user_input is None:
             return self.async_show_form(step_id=role, data_schema=vol.Schema({}))
@@ -101,7 +112,8 @@ class NodOptionsFlow(config_entries.OptionsFlow):
             locks = self.hass.data.setdefault("nod_pairing_locks", {})
             async with locks.setdefault(self.prefix, Lock()):
                 return await activate_worker(
-                    self.addons, self.prefix, role, supervisor=self.supervisor
+                    self.addons, self.prefix, role, supervisor=self.supervisor,
+                    read_logs=self._async_read_pairing_logs,
                 )
 
         try:

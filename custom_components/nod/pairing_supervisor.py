@@ -45,7 +45,7 @@ def _managed_pairings(options):
     return pairings
 
 
-async def activate_worker(addons, prefix, role, *, supervisor=None):
+async def activate_worker(addons, prefix, role, *, supervisor=None, read_logs=None):
     """Configure one installed worker and restore previous options on failure."""
     server_slug = f"{prefix}_{APP_ROLES['Server']}"
     worker_slug = f"{prefix}_{ROLES[role][0]}"
@@ -97,7 +97,8 @@ async def activate_worker(addons, prefix, role, *, supervisor=None):
         if use_private:
             attempted_private = True
             await write_private_pairing(
-                supervisor, server_slug, _managed_pairings(changes[1][1])
+                supervisor, server_slug, _managed_pairings(changes[1][1]),
+                read_logs=read_logs,
             )
 
         for app, config in changes:
@@ -109,7 +110,8 @@ async def activate_worker(addons, prefix, role, *, supervisor=None):
         if attempted_private:
             try:
                 await write_private_pairing(
-                    supervisor, server_slug, _managed_pairings(server.options)
+                    supervisor, server_slug, _managed_pairings(server.options),
+                    read_logs=read_logs,
                 )
             except PairingChannelError:
                 private_recovered = False

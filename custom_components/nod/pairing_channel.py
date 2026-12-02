@@ -6,21 +6,16 @@ import re
 from uuid import uuid4
 
 from aiohasupervisor import SupervisorError
-from aiohasupervisor.const import ResponseType
 
 
 class PairingChannelError(Exception):
     """Report a channel failure without including private configuration."""
 
 
-async def write_private_pairing(supervisor, slug, pairings):
+async def write_private_pairing(supervisor, slug, pairings, *, read_logs=None):
     """Submit one configuration and await its matching receipt."""
     if not re.fullmatch(r"[a-z0-9]+_nod_native_preflight", slug):
         raise PairingChannelError("invalid server identity")
-    # Home Assistant's SupervisorClient exposes typed clients, but 0.8.1
-    # has no public app-log method. Reuse its authenticated transport only
-    # for the fixed, bounded receipt read; never send if it is unavailable.
-    read_logs = getattr(getattr(supervisor, "_client", None), "get", None)
     if not callable(read_logs):
         raise PairingChannelError("pairing receipt transport is unavailable")
     request_id = uuid4().hex
@@ -47,11 +42,9 @@ async def write_private_pairing(supervisor, slug, pairings):
         async with asyncio.timeout(12):
             while True:
                 logs = await read_logs(
-                    f"addons/{slug}/logs/latest",
-                    params={"lines": "100"},
-                    response_type=ResponseType.TEXT,
+                    f"/addons/{slug}/logs/latest", params={"lines": "100"}
                 )
-                match = receipt.search(logs.data)
+                match = receipt.search(logs)
                 if match:
                     if match[1] == "COMMITTED":
                         return

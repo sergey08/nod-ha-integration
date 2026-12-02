@@ -6,7 +6,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from aiohasupervisor import SupervisorClient
+from aiohasupervisor import SupervisorClient, SupervisorError
+from aiohasupervisor.const import ResponseType
+from aiohttp import ClientSession
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
@@ -29,24 +31,23 @@ class PairingChannelTest(unittest.IsolatedAsyncioTestCase):
             raise TimeoutError
 
         async def logs(*args, **kwargs):
-            return SimpleNamespace(data=f"line\nNOD_PAIRING_COMMITTED {ids[0]}\n")
+            return f"line\nNOD_PAIRING_COMMITTED {ids[0]}\n"
 
         client.addons.write_addon_stdin.side_effect = send
-        client._client = SimpleNamespace(get=AsyncMock(side_effect=logs))
-        await write_pairing(client, SERVER, {})
+        await write_pairing(client, SERVER, {}, read_logs=logs)
         client.addons.write_addon_stdin.assert_awaited_once()
 
     async def test_ignores_receipt_for_another_attempt_and_surfaces_rejection(self):
         client = SimpleNamespace(addons=SimpleNamespace(write_addon_stdin=AsyncMock()))
         receipt_id = "1" * 32
-        client._client = SimpleNamespace(get=AsyncMock(side_effect=[
-            SimpleNamespace(data="NOD_PAIRING_COMMITTED " + "2" * 32),
-            SimpleNamespace(data="NOD_PAIRING_REJECTED " + receipt_id),
-        ]))
+        read_logs = AsyncMock(side_effect=[
+            "NOD_PAIRING_COMMITTED " + "2" * 32,
+            "NOD_PAIRING_REJECTED " + receipt_id,
+        ])
         with patch.dict(write_pairing.__globals__, uuid4=lambda: SimpleNamespace(hex=receipt_id)):
             with self.assertRaisesRegex(ChannelError, "configuration rejected"):
-                await write_pairing(client, SERVER, {})
-        self.assertEqual(client._client.get.await_count, 2)
+                await write_pairing(client, SERVER, {}, read_logs=read_logs)
+        self.assertEqual(read_logs.await_count, 2)
 
     async def test_invalid_slug_never_reaches_supervisor(self):
         with self.assertRaisesRegex(ChannelError, "invalid server identity"):
@@ -59,30 +60,46 @@ class PairingChannelTest(unittest.IsolatedAsyncioTestCase):
             await write_pairing(client, SERVER, {})
         send.assert_not_awaited()
 
-    async def test_real_supervisor_client_reads_receipt(self):
+    async def test_reads_receipt_with_supervisor_strict_accept(self):
         received = []
         calls = []
 
         async def stdin(request):
-            calls.append(("stdin", request.headers.get("Authorization")))
+            self.assertEqual(request.headers.get("Authorization"), "Bearer ci-token")
             received.append(json.loads(await request.read()))
             return web.json_response({"result": "ok", "data": {}})
 
         async def latest(request):
-            calls.append(("logs", request.headers.get("Authorization")))
+            self.assertEqual(request.headers.get("Authorization"), "Bearer ci-token")
             self.assertEqual(request.query.get("lines"), "100")
+            accept = request.headers.get("Accept")
+            calls.append(accept)
+            # Supervisor 2026.11.0 compares the entire header to this allowlist.
+            if accept and accept not in {"text/plain", "text/x-log", "*/*"}:
+                return web.json_response({"result": "error", "message": "Invalid content type requested"}, status=400)
             return web.Response(text=f"NOD_PAIRING_COMMITTED {received[0]['id']}\n")
 
         app = web.Application()
+        path = f"/addons/{SERVER}/logs/latest"
         app.router.add_post(f"/addons/{SERVER}/stdin", stdin)
-        app.router.add_get(f"/addons/{SERVER}/logs/latest", latest)
-        async with TestServer(app) as server:
+        app.router.add_get(path, latest)
+        async with TestServer(app) as server, ClientSession() as session:
             async with SupervisorClient(str(server.make_url("/")), "ci-token") as client:
-                self.assertFalse(hasattr(client, "get"))
-                await write_pairing(client, SERVER, {})
-        self.assertEqual(calls, [
-            ("stdin", "Bearer ci-token"),
-            ("logs", "Bearer ci-token"),
-        ])
+                with self.assertRaises(SupervisorError):
+                    await client._client.get(
+                        path.lstrip("/"), params={"lines": "100"}, response_type=ResponseType.TEXT
+                    )
+
+                async def core_read(log_path, *, params):
+                    async with session.get(
+                        server.make_url(log_path),
+                        params=params,
+                        headers={"Authorization": "Bearer ci-token"},
+                    ) as response:
+                        response.raise_for_status()
+                        return await response.text()
+
+                await write_pairing(client, SERVER, {}, read_logs=core_read)
+        self.assertEqual(calls, ["text/plain, */*", "*/*"])
         self.assertEqual(len(received), 1)
         self.assertEqual(received[0]["pairings"], {})
