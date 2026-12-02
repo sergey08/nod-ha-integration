@@ -59,6 +59,18 @@ async def activate_worker(addons, prefix, role, *, supervisor=None, read_logs=No
     if any(app.state not in ("started", "stopped") for app in (server, worker)):
         raise PairingError("apps_busy")
 
+    # A server with no worker fields uses the private, per-worker protocol.
+    private_only = server.schema is not None and not any(
+        field.get("name") in {item for _, enabled, host, key in ROLES.values() for item in (enabled, host, key)}
+        for field in server.schema
+    )
+    if private_only:
+        if supervisor is None or not server.stdin or server.state != "started":
+            raise PairingError("apps_busy")
+        return await _activate_private_worker(
+            addons, supervisor, read_logs, server, worker, prefix, role, installed
+        )
+
     try:
         server_patch, worker_patch = plan_pairing(
             prefix, role, installed, server.options, worker.options
@@ -149,3 +161,43 @@ async def _restore(addons, writes, runtime):
         except (*SUPERVISOR_ERRORS, PairingError):
             failed.add(app.slug)
     return not failed
+
+
+async def _activate_private_worker(addons, supervisor, read_logs, server, worker, prefix, role, installed):
+    """Update a single worker without reading the server's private keys."""
+    _, enabled, host, key = ROLES[role]
+    old_key = worker.options.get("remote_key") or ""
+    synthetic_server = {key: old_key} if old_key else {}
+    try:
+        server_patch, worker_patch = plan_pairing(
+            prefix, role, installed, synthetic_server, worker.options
+        )
+    except ValueError:
+        raise PairingError("credential_conflict") from None
+
+    config = worker.options | worker_patch
+    validation = await addons.addon_config_validate(worker.slug, config)
+    if not validation.valid:
+        raise PairingError("invalid_options")
+    pairing = {
+        role: {
+            "enabled": True,
+            "host": server_patch[host],
+            "key": server_patch[key],
+        }
+    }
+    changed = config != worker.options
+    try:
+        if (await addons.addon_info(worker.slug)).options != worker.options:
+            raise PairingError("apps_busy")
+        if changed:
+            await addons.set_addon_options(worker.slug, AddonsOptions(config=config))
+        await write_private_pairing(
+            supervisor, server.slug, pairing, read_logs=read_logs, version=2
+        )
+        await _apply_runtime(addons, worker, restart=changed)
+        await _apply_runtime(addons, server, restart=True)
+    except (*SUPERVISOR_ERRORS, PairingError, PairingChannelError):
+        # Without a read-back channel the previous private state is unknown.
+        # Keep the new worker options so a retry can reconcile the same key.
+        raise PairingError("recovery_required") from None

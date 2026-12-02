@@ -26,6 +26,7 @@ class App:
     state: str = "started"
     protected: bool = True
     stdin: bool = False
+    schema: list | None = None
 
 
 class Supervisor:
@@ -128,3 +129,24 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
 
             self.assertIn("workspace", mocked.await_args_list[-2].args[2])
             self.assertEqual(mocked.await_args.args[2], {"browser": browser_pair})
+
+
+    async def test_private_mode_updates_one_worker_and_restarts(self):
+        addons = Supervisor()
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[])
+        mocked = AsyncMock()
+        with patch("nod_test.pairing_supervisor.write_private_pairing", mocked):
+            await activate_worker(addons, "abc", "browser", supervisor=SimpleNamespace(addons=addons))
+        self.assertEqual(list(mocked.await_args.args[2]), ["browser"])
+        self.assertEqual(mocked.await_args.kwargs["version"], 2)
+        self.assertIn(("restart", SERVER), addons.actions)
+        self.assertNotIn(("write", SERVER), addons.actions)
+
+    async def test_private_mode_failure_reports_recovery_required(self):
+        addons = Supervisor()
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[])
+        addons.fail_once = ("restart", SERVER)
+        with patch("nod_test.pairing_supervisor.write_private_pairing", AsyncMock()):
+            with self.assertRaisesRegex(PairingError, "^recovery_required$"):
+                await activate_worker(addons, "abc", "browser", supervisor=SimpleNamespace(addons=addons))
+        self.assertTrue(addons.apps[BROWSER].options["remote_key"])
