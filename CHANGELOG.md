@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3-beta.3
+
+### English
+
+- Fix confirmation of private Browser and Workspace pairing on Home Assistant 2026.11.3. Existing Nod Server pairing options remain available during migration.
+
+### Español
+
+- Corrige la confirmación del emparejamiento privado de Browser y Workspace en Home Assistant 2026.11.3. Las opciones de Nod Server se conservan durante la migración.
+
 ## 1.0.3-beta.1
 
 ### English
