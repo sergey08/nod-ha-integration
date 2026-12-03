@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.1.0
+
+### English
+
+- Align the integration version with Nod Server, Browser and Workspace 1.1.0.
+- Detect optional workers and configure independent private keys when activated from Nod settings.
+- Support Home Assistant 2026.12 Supervisor transport and recovery after interrupted pairing.
+- Legacy worker pairings are recovered automatically where the previous settings remain available. Direct upgrades from 1.0.0 have been tested with simulated Supervisor data; if recovery fails, activate each worker again from Nod settings.
+
+### Español
+
+- Unifica la versión de la integración con Nod Server, Browser y Workspace 1.1.0.
+- Detecta los componentes opcionales y configura claves privadas independientes al activarlos desde los ajustes de Nod.
+- Admite el transporte de Supervisor de Home Assistant 2026.12 y la recuperación ante un emparejamiento interrumpido.
+- Los emparejamientos antiguos se recuperan automáticamente cuando se conservan los ajustes anteriores. La actualización directa desde 1.0.0 se ha probado con datos de Supervisor simulados; si falla la recuperación, activa cada componente de nuevo desde los ajustes de Nod.
+
+## 1.0.3-beta.3
+
+### English
+
+- Fix confirmation of private Browser and Workspace pairing on Home Assistant 2026.11.3. Existing Nod Server pairing options remain available during migration.
+
+### Español
+
+- Corrige la confirmación del emparejamiento privado de Browser y Workspace en Home Assistant 2026.11.3. Las opciones de Nod Server se conservan durante la migración.
+
+## 1.0.3-beta.1
+
+### English
+
+- Detect installed Browser and Workspace apps and configure either component when an administrator confirms activation in Nod settings.
+- Store independent credentials and restore the previous settings if Supervisor cannot apply the configuration.
+
+### Español
+
+- Detecta Browser y Workspace instalados y configura cada componente cuando un administrador confirma la activación en los ajustes de Nod.
+- Conserva claves independientes y recupera los ajustes previos cuando Supervisor no puede aplicar la configuración.
+
 ## 1.0.2
 
 ### English

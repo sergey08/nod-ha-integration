@@ -10,12 +10,43 @@
       }
     },
     "abort": {
-      "no_server": "**Instala Nod Server para usar el chat en Home Assistant.**\n\n1. Abre el [catálogo de aplicaciones de Nod]({catalog_url}) y confirma que quieres añadirlo en Home Assistant.\n2. En **Configuración → Aplicaciones**, instala **Nod Server**. En **Configuración** del servidor, activa `ingress_chat` y guarda. Inicia el servidor y pulsa **Abrir interfaz web**. Puedes abrir el chat desde Home Assistant sin publicar un puerto adicional.\n3. Vuelve a **Configurar** en Marketplace y selecciona el servidor instalado.\n\n**Nod Browser** añade navegación y capturas. **Nod Workspace** añade ejecución de código y generación de archivos. Instala y configura estos componentes si necesitas esas funciones. [Guía de configuración]({guide_url})",
+      "no_server": "**Instala Nod Server para usar el chat en Home Assistant.**\n\n1. Abre el [catálogo de aplicaciones de Nod]({catalog_url}) y confirma que quieres añadirlo en Home Assistant.\n2. En **Configuración → Aplicaciones**, instala **Nod Server**. Inicia el servidor y pulsa **Abrir interfaz web**. Si usas Server 1.0.0, activa primero `ingress_chat` en **Configuración**. Puedes abrir el chat desde Home Assistant sin publicar un puerto adicional.\n3. Vuelve a **Configurar** en Marketplace y selecciona el servidor instalado.\n\n**Nod Browser** añade navegación y capturas. **Nod Workspace** añade ejecución de código y generación de archivos. Instala los componentes que quieras y actívalos desde **Configurar** en la integración Nod. [Guía de configuración]({guide_url})",
       "already_configured": "Este servidor ya está configurado.",
       "supervisor_unavailable": "No se pudo consultar la lista de aplicaciones instaladas. Vuelve a intentarlo cuando Supervisor esté disponible."
     },
     "create_entry": {
       "default": "Nod ya muestra las versiones de tus aplicaciones instaladas. Abre el chat desde **Configuración → Aplicaciones → Nod Server → Abrir interfaz web**.\n\nPara habilitar navegación y capturas con **Nod Browser**, o ejecución de código y creación de archivos con **Nod Workspace**, sigue la [guía de configuración]({guide_url})."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Componentes opcionales de Nod",
+        "description": "Elige un componente instalado para activarlo. Instala los que falten desde Configuración → Aplicaciones.",
+        "menu_options": {
+          "browser": "Activar Nod Browser",
+          "workspace": "Activar Nod Workspace"
+        }
+      },
+      "browser": {
+        "title": "Activar Nod Browser",
+        "description": "Permite que Nod navegue por la web y haga capturas. Supervisor puede reiniciar Nod Server e interrumpir brevemente el chat y las tareas activas."
+      },
+      "workspace": {
+        "title": "Activar Nod Workspace",
+        "description": "Permite que Nod ejecute código y genere archivos en el entorno aislado. Supervisor puede reiniciar Nod Server e interrumpir brevemente el chat y las tareas activas."
+      }
+    },
+    "abort": {
+      "no_workers": "Instala Nod Browser o Nod Workspace desde el mismo catálogo que Nod Server y vuelve a abrir Configurar.",
+      "apps_missing": "Nod Server y el componente seleccionado deben estar instalados desde el mismo catálogo.",
+      "worker_unprotected": "Activa el modo protegido en el componente y vuelve a intentarlo.",
+      "apps_busy": "El estado o los ajustes de una aplicación cambiaron durante la configuración. Comprueba las aplicaciones y vuelve a intentarlo.",
+      "credential_conflict": "Las claves existentes no coinciden o están compartidas. Revisa la configuración de las aplicaciones antes de reintentar.",
+      "invalid_options": "Supervisor rechazó la configuración propuesta. Revisa las versiones y los ajustes de las aplicaciones Nod.",
+      "supervisor_unavailable": "Supervisor no está disponible. Vuelve a intentarlo cuando responda.",
+      "rolled_back": "La activación falló. Los ajustes anteriores se conservaron o se restauraron.",
+      "recovery_required": "La activación falló y Supervisor no pudo confirmar la recuperación. Comprueba el componente y Nod Server antes de reintentar."
     }
   }
 }

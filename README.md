@@ -4,7 +4,7 @@
 
 **Nod for Home Assistant** brings the [original Nod project by n8n](https://nod.n8n.io/) into Home Assistant. Open Nod through Ingress to chat, schedule tasks and connect model providers and MCP tools.
 
-The integration shows the versions of your installed Nod apps. The supported set is Nod Server, Nod Browser and Nod Workspace `1.0.0`, based on Nod 0.10.3.
+The integration shows the versions of your installed Nod apps. The apps are based on Nod 0.10.3. Nod Server 1.1.0 starts with Ingress enabled by default.
 
 <!-- ha-marketplace:exclude-start -->
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
@@ -43,21 +43,18 @@ If Nod already runs on this Home Assistant instance, keep your apps and their se
 
 1. **Add the app catalog.** Open the [Nod app catalog](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons) and confirm **Add** in Home Assistant. You can also paste `https://github.com/sergey08/homeassistant-addons` in **Settings → Apps → Install app → ⋮ → Repositories**.
 2. **Install Nod Server.** In the app store, search for **Nod** to see Server, Browser and Workspace. Open **Nod Server** and select **Install**. Server is enough for chat.
-3. **Open the chat.** Under **Nod Server → Configuration**, turn on `ingress_chat`, leave the optional private HTTPS port unassigned, and save. In **Info**, select **Start → Open Web UI**. You can also enable **Show in sidebar** and **Start on boot** there.
+3. **Open the chat.** In **Nod Server → Info**, select **Start → Open Web UI**. With Server 1.0.0, enable `ingress_chat` in **Configuration** first. You can also enable **Show in sidebar** and **Start on boot** there.
 4. **Install and configure the Nod integration.** Add the repository in Marketplace or HACS and install **Nod**. Restart Home Assistant if prompted. Go to **Settings → Devices & services → Add integration → Nod** and select the installed server. The integration shows app versions. If the integration already has an entry for this server, updating the integration preserves that entry and its sensors.
 
 ### Optional Browser and Workspace
 
 Install **Nod Browser** to browse the web and capture screenshots. Install **Nod Workspace** to run code and generate files. Each app can be enabled separately.
 
-Configure each feature yourself in **Settings → Apps**. To get an internal hostname, take the app ID from its Home Assistant details URL and replace each underscore with a hyphen. Generate a different random key for each worker, using 64 hexadecimal characters. Keep the keys private.
+After installing the apps you want, open **Settings → Devices & services → Nod → Configure**. Choose **Activate Nod Browser** or **Activate Nod Workspace** and confirm. Nod detects apps from the same catalog as Server, assigns and stores a separate private key for each worker, starts the component and applies the server configuration. Activation can briefly interrupt the chat and running tasks.
 
-| To enable | In the worker's configuration | In Nod Server's configuration |
-| --- | --- | --- |
-| Browser | Enable `remote_enabled`. Set `server_host` to the Server hostname and enter the Browser key as `remote_key`. | Enable `browser_enabled`. Set `browser_host` to the Browser hostname and enter the same key as `browser_key`. |
-| Workspace code and documents | Enable `remote_enabled` and `command_enabled`. Set `server_host` to the Server hostname and enter the Workspace key as `remote_key`. | Enable `workspace_runtime_enabled`. Set `workspace_host` to the Workspace hostname and enter the same key as `workspace_key`. |
+When upgrading from Server 1.0.0 without a saved pairing snapshot, chat starts with your existing data and optional components may need to be restored. When upgrading a worker directly to a version with no visible settings, its old pairing may need to be restored: select that worker again under **Nod → Configure**. The integration can reuse the previous key when Supervisor still retains it. Keep the existing app installed; do not uninstall it as part of this update.
 
-Start the workers you configured, then restart Nod Server to apply the settings. For automatic startup, enable **Start on boot** individually on the apps you use.
+If activation fails, check the message in Home Assistant and retry the relevant activation from **Nod → Configure**. Nod stores a separate pairing key for each worker and reuses it when retrying. If Home Assistant reports a credential conflict or cannot confirm recovery, check the logs and the release notes before changing credentials. Enable **Start on boot** individually on the apps you use.
 
 ### Updates and backup
 
@@ -71,7 +68,7 @@ Report integration issues in the [issue tracker](https://github.com/sergey08/nod
 
 **Nod para Home Assistant** integra el [proyecto original Nod de n8n](https://nod.n8n.io/) en Home Assistant. Desde Ingress puedes conversar con Nod, programar tareas y conectar proveedores de modelos y herramientas MCP.
 
-La integración muestra las versiones de las aplicaciones Nod instaladas. El conjunto compatible es Nod Server, Nod Browser y Nod Workspace `1.0.0`, basado en Nod 0.10.3.
+La integración muestra las versiones de las aplicaciones Nod instaladas. Las aplicaciones se basan en Nod 0.10.3. Nod Server 1.1.0 arranca con Ingress activado de forma predeterminada.
 
 <!-- ha-marketplace:exclude-start -->
 [![Abrir en Marketplace de Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
@@ -110,21 +107,18 @@ Si Nod ya funciona en este Home Assistant, conserva tus aplicaciones y sus ajust
 
 1. **Añade el catálogo de aplicaciones.** Abre el [catálogo de Nod](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsergey08%2Fhomeassistant-addons) y confirma **Añadir** en Home Assistant. También puedes pegar `https://github.com/sergey08/homeassistant-addons` en **Configuración → Aplicaciones → Instalar aplicación → ⋮ → Repositorios**.
 2. **Instala Nod Server.** En la tienda de aplicaciones, busca **Nod** para ver Server, Browser y Workspace. Abre **Nod Server** y pulsa **Instalar**. Para el chat basta con Server.
-3. **Abre el chat.** En **Nod Server → Configuración**, activa `ingress_chat`, deja sin asignar el puerto HTTPS privado opcional y guarda. En **Información**, pulsa **Iniciar → Abrir interfaz web**. Allí también puedes activar **Mostrar en la barra lateral** e **Iniciar en el arranque**.
+3. **Abre el chat.** En **Nod Server → Información**, pulsa **Iniciar → Abrir interfaz web**. Si usas Server 1.0.0, activa primero `ingress_chat` en **Configuración**. Allí también puedes activar **Mostrar en la barra lateral** e **Iniciar en el arranque**.
 4. **Instala y configura la integración Nod.** Añade el repositorio en Marketplace o HACS e instala **Nod**. Reinicia Home Assistant si te lo solicita. Ve a **Configuración → Dispositivos y servicios → Añadir integración → Nod** y selecciona el servidor instalado. La integración muestra las versiones de las aplicaciones. Si ya tienes una entrada de Nod para ese servidor, al actualizar la integración se conservan la entrada y sus sensores.
 
 ### Browser y Workspace opcionales
 
 Instala **Nod Browser** para que Nod navegue por la web y haga capturas. Instala **Nod Workspace** para ejecutar código y generar archivos. Puedes activar cada aplicación por separado.
 
-Configura cada función desde **Configuración → Aplicaciones**. Para obtener el nombre de host interno, toma el identificador de la URL de detalles de la aplicación y sustituye cada guion bajo por un guion. Genera una clave aleatoria distinta para cada componente, de 64 caracteres hexadecimales. Guarda las claves en privado.
+Después de instalar las aplicaciones que quieras usar, abre **Configuración → Dispositivos y servicios → Nod → Configurar**. Elige **Activar Nod Browser** o **Activar Nod Workspace** y confirma. Nod detecta las aplicaciones del mismo catálogo que Server, asigna y conserva una clave privada distinta para cada componente, arranca el componente y aplica la configuración del servidor. La activación puede interrumpir brevemente el chat y las tareas activas.
 
-| Para activar | En la configuración del componente | En la configuración de Nod Server |
-| --- | --- | --- |
-| Browser | Activa `remote_enabled`. Pon el nombre de host de Server en `server_host` y la clave de Browser en `remote_key`. | Activa `browser_enabled`. Pon el nombre de host de Browser en `browser_host` y la misma clave en `browser_key`. |
-| Código y documentos de Workspace | Activa `remote_enabled` y `command_enabled`. Pon el nombre de host de Server en `server_host` y la clave de Workspace en `remote_key`. | Activa `workspace_runtime_enabled`. Pon el nombre de host de Workspace en `workspace_host` y la misma clave en `workspace_key`. |
+Al actualizar Server desde 1.0.0 sin una instantánea de emparejamiento, el chat arranca con los datos existentes y puede ser necesario recuperar los componentes opcionales. Si actualizas directamente un componente a una versión sin opciones visibles, puede ser necesario recuperar el emparejamiento: selecciónalo de nuevo en **Nod → Configurar**. La integración puede reutilizar la clave anterior si Supervisor aún la conserva. Mantén instalada la aplicación existente; no la desinstales durante la actualización.
 
-Inicia los componentes que hayas configurado y después reinicia Nod Server para aplicar sus ajustes. Si quieres que arranquen automáticamente, activa **Iniciar en el arranque** en cada aplicación que uses.
+Si falla la activación, consulta el mensaje de Home Assistant y vuelve a intentar la activación correspondiente desde **Nod → Configurar**. Nod guarda una clave de emparejamiento independiente para cada componente y la reutiliza al reintentar. Si Home Assistant informa de un conflicto de credenciales o no puede confirmar la recuperación, revisa los registros y las notas de la versión antes de modificar las credenciales. Activa **Iniciar en el arranque** en cada aplicación que uses.
 
 ### Actualizaciones y copias de seguridad
 
