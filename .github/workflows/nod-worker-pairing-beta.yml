@@ -14,8 +14,9 @@ jobs:
     if: >-
       github.repository == 'sergey08/nod-ha-integration' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'release/nod-1.1.0' &&
-      github.event.pull_request.number == 16
+      github.event.pull_request.head.ref == 'feat/worker-pairing' &&
+      github.event.pull_request.head.sha == '745cd3e52eb31e74319137e5dc7a90ed7129aa17' &&
+      github.event.pull_request.number == 15
     runs-on: ubuntu-latest
     permissions:
       contents: write
