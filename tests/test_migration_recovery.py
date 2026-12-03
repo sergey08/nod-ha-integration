@@ -87,3 +87,11 @@ class Tests(IsolatedAsyncioTestCase):
         await m.recover_pending(apps, 'abc', store, AsyncMock(return_value=m.READY), activate)
         activate.assert_awaited_once_with('browser')
         self.assertIsNone(store.data)
+
+    async def test_uninstalled_worker_is_removed_from_existing_checkpoint(self):
+        apps, store, activate = Addons(), Store(), AsyncMock()
+        store.data = {'version': 1, 'pending': ['browser', 'workspace']}
+        del apps.apps['abc_nod_browser_preflight']
+        await m.recover_pending(apps, 'abc', store, AsyncMock(return_value=m.READY), activate)
+        activate.assert_awaited_once_with('workspace')
+        self.assertIsNone(store.data)
