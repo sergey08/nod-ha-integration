@@ -1,4 +1,5 @@
 name: Publish Nod worker pairing beta
+# beta.7: compatibility with Home Assistant 2026.12
 on:
   pull_request:
     paths:
