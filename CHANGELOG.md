@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0 — candidate / candidata
+
+### English
+
+- Align the integration version with Nod Server, Browser and Workspace 1.1.0.
+- Detect optional workers and configure independent private keys when activated from Nod settings.
+- Support Home Assistant 2026.12 Supervisor transport and recovery after interrupted pairing.
+- Direct upgrades from 1.0.0 require further validation on real Supervisor before release.
+
+### Español
+
+- Unifica la versión de la integración con Nod Server, Browser y Workspace 1.1.0.
+- Detecta los componentes opcionales y configura claves privadas independientes al activarlos desde los ajustes de Nod.
+- Admite el transporte de Supervisor de Home Assistant 2026.12 y la recuperación ante un emparejamiento interrumpido.
+- La actualización directa desde 1.0.0 requiere más validación en Supervisor real antes de publicar.
+
 ## 1.0.3-beta.3
 
 ### English
