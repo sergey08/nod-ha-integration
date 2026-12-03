@@ -52,7 +52,7 @@ Install **Nod Browser** to browse the web and capture screenshots. Install **Nod
 
 After installing the apps you want, open **Settings → Devices & services → Nod → Configure**. Choose **Activate Nod Browser** or **Activate Nod Workspace** and confirm. Nod detects apps from the same catalog as Server, assigns and stores a separate private key for each worker, starts the component and applies the server configuration. Activation can briefly interrupt the chat and running tasks.
 
-If activation fails, check the message in Home Assistant. For conflicting keys, reconcile the existing pair with the app configurations before retrying. If recovery could not be confirmed, check both apps and restore their backup if needed. Enable **Start on boot** individually on the apps you use.
+If activation fails, check the message in Home Assistant and retry the relevant activation from **Nod → Configure**. Nod stores a separate pairing key for each worker and reuses it when retrying. If Home Assistant reports a credential conflict or cannot confirm recovery, check the logs and the release notes before changing credentials. Enable **Start on boot** individually on the apps you use.
 
 ### Updates and backup
 
@@ -114,7 +114,7 @@ Instala **Nod Browser** para que Nod navegue por la web y haga capturas. Instala
 
 Después de instalar las aplicaciones que quieras usar, abre **Configuración → Dispositivos y servicios → Nod → Configurar**. Elige **Activar Nod Browser** o **Activar Nod Workspace** y confirma. Nod detecta las aplicaciones del mismo catálogo que Server, asigna y conserva una clave privada distinta para cada componente, arranca el componente y aplica la configuración del servidor. La activación puede interrumpir brevemente el chat y las tareas activas.
 
-Si falla la activación, consulta el mensaje de Home Assistant. Si las claves entran en conflicto, revisa y reconcilia el par existente en la configuración de las aplicaciones antes de reintentar. Si Supervisor no pudo confirmar la recuperación, comprueba ambas aplicaciones y restaura la copia de seguridad si hace falta. Activa **Iniciar en el arranque** en cada aplicación que uses.
+Si falla la activación, consulta el mensaje de Home Assistant y vuelve a intentar la activación correspondiente desde **Nod → Configurar**. Nod guarda una clave de emparejamiento independiente para cada componente y la reutiliza al reintentar. Si Home Assistant informa de un conflicto de credenciales o no puede confirmar la recuperación, revisa los registros y las notas de la versión antes de modificar las credenciales. Activa **Iniciar en el arranque** en cada aplicación que uses.
 
 ### Actualizaciones y copias de seguridad
 
