@@ -208,3 +208,25 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(server_send.await_args.args[2][role]["key"], key)
                 self.assertEqual(journal.save.await_args.args[1]["remote_key"], key)
                 self.assertNotIn(("write", slug), addons.actions)
+
+
+    async def test_private_worker_recovers_key_retained_only_by_server(self):
+        for role, slug, field in (
+            ("browser", BROWSER, "browser_key"),
+            ("workspace", WORKSPACE, "workspace_key"),
+        ):
+            with self.subTest(role=role):
+                addons = Supervisor()
+                key = "c" * 64
+                addons.apps[SERVER] = replace(
+                    addons.apps[SERVER], stdin=True, schema=[], options={field: key}
+                )
+                addons.apps[slug] = replace(
+                    addons.apps[slug], stdin=True, schema=[], options={}
+                )
+                journal = SimpleNamespace(get=AsyncMock(return_value=None), save=AsyncMock())
+                with patch("nod_test.pairing_supervisor.write_private_worker", AsyncMock()) as worker_send, patch("nod_test.pairing_supervisor.write_private_pairing", AsyncMock()) as server_send:
+                    await activate_worker(addons, "abc", role, supervisor=SimpleNamespace(addons=addons), journal=journal)
+                self.assertEqual(worker_send.await_args.args[2]["remote_key"], key)
+                self.assertEqual(server_send.await_args.args[2][role]["key"], key)
+                self.assertEqual(journal.save.await_args.args[1]["remote_key"], key)
