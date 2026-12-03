@@ -230,3 +230,43 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(worker_send.await_args.args[2]["remote_key"], key)
                 self.assertEqual(server_send.await_args.args[2][role]["key"], key)
                 self.assertEqual(journal.save.await_args.args[1]["remote_key"], key)
+
+
+    async def test_automatic_recovery_uses_existing_keys_for_both_roles(self):
+        from nod_test.migration_recovery import recover_pending, PENDING, READY
+        addons = Supervisor()
+        browser_key, workspace_key = "a" * 64, "b" * 64
+        addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[], options={
+            "browser_enabled": True, "browser_host": "abc-nod-browser-preflight",
+            "browser_key": browser_key, "workspace_runtime_enabled": True,
+            "workspace_host": "abc-nod-workspace-preflight", "workspace_key": workspace_key,
+        })
+        addons.apps[BROWSER] = replace(addons.apps[BROWSER], state="started", stdin=True, schema=[],
+                                       options={"remote_key": browser_key})
+        addons.apps[WORKSPACE] = replace(addons.apps[WORKSPACE], state="started", stdin=True, schema=[],
+                                         options={"remote_key": workspace_key})
+        memory = {}
+        journal = SimpleNamespace(
+            get=AsyncMock(side_effect=lambda role: memory.get(role)),
+            save=AsyncMock(side_effect=lambda role, data: memory.update({role: dict(data)})),
+        )
+        class Queue:
+            data = None
+            async def async_load(self): return self.data
+            async def async_save(self, data): self.data = dict(data)
+            async def async_remove(self): self.data = None
+        queue = Queue()
+        logs = AsyncMock(return_value=PENDING)
+        client = SimpleNamespace(addons=addons)
+        async def activate(role):
+            await activate_worker(addons, "abc", role, supervisor=client, journal=journal, read_logs=logs)
+            logs.return_value = PENDING + "\n" + READY
+        with patch("nod_test.pairing_supervisor.write_private_worker", AsyncMock()) as workers, patch("nod_test.pairing_supervisor.write_private_pairing", AsyncMock()) as server:
+            await recover_pending(addons, "abc", queue, logs, activate)
+            self.assertEqual([call.args[2]["remote_key"] for call in workers.await_args_list],
+                             [browser_key, workspace_key])
+            self.assertEqual([call.args[2][role]["key"] for call, role in zip(server.await_args_list, ("browser", "workspace"))],
+                             [browser_key, workspace_key])
+            await recover_pending(addons, "abc", queue, logs, activate)
+            self.assertEqual(workers.await_count, 2)
+        self.assertIsNone(queue.data)
