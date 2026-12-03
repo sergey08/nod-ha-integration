@@ -4,7 +4,7 @@
 
 **Nod for Home Assistant** brings the [original Nod project by n8n](https://nod.n8n.io/) into Home Assistant. Open Nod through Ingress to chat, schedule tasks and connect model providers and MCP tools.
 
-The integration shows the versions of your installed Nod apps. The apps are based on Nod 0.10.3. Nod Server 1.0.1 starts with Ingress enabled by default.
+The integration shows the versions of your installed Nod apps. The apps are based on Nod 0.10.3. Nod Server 1.1.0 starts with Ingress enabled by default.
 
 <!-- ha-marketplace:exclude-start -->
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
@@ -68,7 +68,7 @@ Report integration issues in the [issue tracker](https://github.com/sergey08/nod
 
 **Nod para Home Assistant** integra el [proyecto original Nod de n8n](https://nod.n8n.io/) en Home Assistant. Desde Ingress puedes conversar con Nod, programar tareas y conectar proveedores de modelos y herramientas MCP.
 
-La integración muestra las versiones de las aplicaciones Nod instaladas. Las aplicaciones se basan en Nod 0.10.3. Nod Server 1.0.1 arranca con Ingress activado de forma predeterminada.
+La integración muestra las versiones de las aplicaciones Nod instaladas. Las aplicaciones se basan en Nod 0.10.3. Nod Server 1.1.0 arranca con Ingress activado de forma predeterminada.
 
 <!-- ha-marketplace:exclude-start -->
 [![Abrir en Marketplace de Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
