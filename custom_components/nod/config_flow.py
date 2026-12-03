@@ -7,12 +7,13 @@ from aiohasupervisor import SupervisorError
 
 from homeassistant import config_entries
 from homeassistant.helpers.storage import Store
-from homeassistant.components.hassio.const import DATA_COMPONENT
+from homeassistant.components.hassio import const as hassio_const, handler as hassio_handler
 from homeassistant.components.hassio.handler import HassioAPIError, get_supervisor_client
 
 from .inventory import ROLES, installed_servers
 from .pairing_channel import PairingChannelError
 from .pairing_journal import PairingJournal
+from .pairing_transport import supervisor_passthrough
 from .pairing_supervisor import (
     SUPERVISOR_ERRORS,
     PairingError,
@@ -99,7 +100,7 @@ class NodOptionsFlow(config_entries.OptionsFlow):
     async def _async_read_pairing_logs(self, path, *, params):
         """Read plain logs through Core's Supervisor transport."""
         try:
-            return await self.hass.data[DATA_COMPONENT].send_command(
+            return await supervisor_passthrough(self.hass, hassio_handler, hassio_const).send_command(
                 path, method="get", return_text=True, params=params,
             )
         except HassioAPIError:
