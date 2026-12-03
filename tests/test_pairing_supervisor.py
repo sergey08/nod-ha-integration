@@ -189,3 +189,22 @@ class SupervisorPairingTest(unittest.IsolatedAsyncioTestCase):
             await activate_worker(addons, "abc", "browser", supervisor=client, journal=journal)
             self.assertEqual(send.await_args.args[2]["remote_key"], first_key)
             self.assertEqual(memory["browser"]["remote_key"], first_key)
+
+
+    async def test_private_worker_recovers_supervisor_legacy_key_after_schema_removed(self):
+        for role, slug in (("browser", BROWSER), ("workspace", WORKSPACE)):
+            with self.subTest(role=role):
+                addons = Supervisor()
+                addons.apps[SERVER] = replace(addons.apps[SERVER], stdin=True, schema=[])
+                key = "a" * 64
+                old_options = {"remote_enabled": True, "remote_key": key, "server_host": "abc-nod-native-preflight"}
+                if role == "workspace":
+                    old_options["command_enabled"] = True
+                addons.apps[slug] = replace(addons.apps[slug], options=old_options, stdin=True, schema=[])
+                journal = SimpleNamespace(get=AsyncMock(return_value=None), save=AsyncMock())
+                with patch("nod_test.pairing_supervisor.write_private_worker", AsyncMock()) as worker_send, patch("nod_test.pairing_supervisor.write_private_pairing", AsyncMock()) as server_send:
+                    await activate_worker(addons, "abc", role, supervisor=SimpleNamespace(addons=addons), journal=journal)
+                self.assertEqual(worker_send.await_args.args[2]["remote_key"], key)
+                self.assertEqual(server_send.await_args.args[2][role]["key"], key)
+                self.assertEqual(journal.save.await_args.args[1]["remote_key"], key)
+                self.assertNotIn(("write", slug), addons.actions)
