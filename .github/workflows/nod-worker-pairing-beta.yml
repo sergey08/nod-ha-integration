@@ -14,8 +14,8 @@ jobs:
     if: >-
       github.repository == 'sergey08/nod-ha-integration' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'feat/worker-pairing' &&
-      github.event.pull_request.number == 15
+      github.event.pull_request.head.ref == 'release/nod-1.1.0' &&
+      github.event.pull_request.number == 16
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -36,11 +36,11 @@ jobs:
         run: |
           set -euo pipefail
           version=$(jq -er .version custom_components/nod/manifest.json)
-          [[ "$version" =~ ^1\.0\.3-beta\.[1-9][0-9]*$ ]]
+          [[ "$version" == "1.1.0-beta.1" ]]
           tag="v$version"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release already exists. Verify its tag before reuse."
-            exit 0
+            echo "Release already exists; preserve the immutable tag."
+            exit 1
           fi
           gh release create "$tag" --target "$(git rev-parse HEAD)" --prerelease --latest=false \
             --title "Nod for Home Assistant $version" \
