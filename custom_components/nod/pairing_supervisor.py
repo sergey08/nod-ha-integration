@@ -172,8 +172,17 @@ async def _activate_private_worker(addons, supervisor, read_logs, server, worker
     if worker_private and (journal is None or not worker.stdin):
         raise PairingError("recovery_required")
     stored = await journal.get(role) if journal else None
-    old_key = worker.options.get("remote_key") or (stored or {}).get("remote_key") or ""
+    # Supervisor keeps removed legacy fields in app-info. Recover the old
+    # server key if the worker has no surviving copy, instead of rotating it.
+    old_key = (
+        worker.options.get("remote_key")
+        or (stored or {}).get("remote_key")
+        or server.options.get(key)
+        or ""
+    )
     worker_options = worker.options | (stored or {})
+    if old_key and not worker_options.get("remote_key"):
+        worker_options["remote_key"] = old_key
     synthetic_server = {key: old_key} if old_key else {}
     try:
         server_patch, worker_patch = plan_pairing(
