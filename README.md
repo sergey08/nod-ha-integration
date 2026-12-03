@@ -4,7 +4,7 @@
 
 **Nod for Home Assistant** brings the [original Nod project by n8n](https://nod.n8n.io/) into Home Assistant. Open Nod through Ingress to chat, schedule tasks and connect model providers and MCP tools.
 
-The integration shows the versions of your installed Nod apps. The apps are based on Nod 0.10.3. Nod Server 1.0.1 starts with Ingress enabled by default.
+The integration shows the versions of your installed Nod apps. The apps are based on Nod 0.10.3. Nod Server 1.1.0 starts with Ingress enabled by default.
 
 <!-- ha-marketplace:exclude-start -->
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
@@ -52,7 +52,7 @@ Install **Nod Browser** to browse the web and capture screenshots. Install **Nod
 
 After installing the apps you want, open **Settings → Devices & services → Nod → Configure**. Choose **Activate Nod Browser** or **Activate Nod Workspace** and confirm. Nod detects apps from the same catalog as Server, assigns and stores a separate private key for each worker, starts the component and applies the server configuration. Activation can briefly interrupt the chat and running tasks.
 
-When upgrading a worker directly from 1.0.0 to a version with no visible settings, its old pairing may need to be restored: select that worker again under **Nod → Configure**. The integration can reuse the previous key when Supervisor still retains it. Keep the existing app installed; do not uninstall it as part of this update.
+When upgrading from Server 1.0.0 without a saved pairing snapshot, chat starts with your existing data and optional components may need to be restored. When upgrading a worker directly to a version with no visible settings, its old pairing may need to be restored: select that worker again under **Nod → Configure**. The integration can reuse the previous key when Supervisor still retains it. Keep the existing app installed; do not uninstall it as part of this update.
 
 If activation fails, check the message in Home Assistant and retry the relevant activation from **Nod → Configure**. Nod stores a separate pairing key for each worker and reuses it when retrying. If Home Assistant reports a credential conflict or cannot confirm recovery, check the logs and the release notes before changing credentials. Enable **Start on boot** individually on the apps you use.
 
@@ -68,7 +68,7 @@ Report integration issues in the [issue tracker](https://github.com/sergey08/nod
 
 **Nod para Home Assistant** integra el [proyecto original Nod de n8n](https://nod.n8n.io/) en Home Assistant. Desde Ingress puedes conversar con Nod, programar tareas y conectar proveedores de modelos y herramientas MCP.
 
-La integración muestra las versiones de las aplicaciones Nod instaladas. Las aplicaciones se basan en Nod 0.10.3. Nod Server 1.0.1 arranca con Ingress activado de forma predeterminada.
+La integración muestra las versiones de las aplicaciones Nod instaladas. Las aplicaciones se basan en Nod 0.10.3. Nod Server 1.1.0 arranca con Ingress activado de forma predeterminada.
 
 <!-- ha-marketplace:exclude-start -->
 [![Abrir en Marketplace de Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sergey08&repository=nod-ha-integration&category=integration)
@@ -116,7 +116,7 @@ Instala **Nod Browser** para que Nod navegue por la web y haga capturas. Instala
 
 Después de instalar las aplicaciones que quieras usar, abre **Configuración → Dispositivos y servicios → Nod → Configurar**. Elige **Activar Nod Browser** o **Activar Nod Workspace** y confirma. Nod detecta las aplicaciones del mismo catálogo que Server, asigna y conserva una clave privada distinta para cada componente, arranca el componente y aplica la configuración del servidor. La activación puede interrumpir brevemente el chat y las tareas activas.
 
-Si actualizas directamente un componente desde 1.0.0 a una versión sin opciones visibles, puede ser necesario recuperar el emparejamiento: selecciónalo de nuevo en **Nod → Configurar**. La integración puede reutilizar la clave anterior si Supervisor aún la conserva. Mantén instalada la aplicación existente; no la desinstales durante la actualización.
+Al actualizar Server desde 1.0.0 sin una instantánea de emparejamiento, el chat arranca con los datos existentes y puede ser necesario recuperar los componentes opcionales. Si actualizas directamente un componente a una versión sin opciones visibles, puede ser necesario recuperar el emparejamiento: selecciónalo de nuevo en **Nod → Configurar**. La integración puede reutilizar la clave anterior si Supervisor aún la conserva. Mantén instalada la aplicación existente; no la desinstales durante la actualización.
 
 Si falla la activación, consulta el mensaje de Home Assistant y vuelve a intentar la activación correspondiente desde **Nod → Configurar**. Nod guarda una clave de emparejamiento independiente para cada componente y la reutiliza al reintentar. Si Home Assistant informa de un conflicto de credenciales o no puede confirmar la recuperación, revisa los registros y las notas de la versión antes de modificar las credenciales. Activa **Iniciar en el arranque** en cada aplicación que uses.
 
