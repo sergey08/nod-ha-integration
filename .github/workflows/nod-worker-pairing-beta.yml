@@ -44,3 +44,4 @@ jobs:
           gh release create "$tag" --target "$(git rev-parse HEAD)" --prerelease --latest=false \
             --title "Nod for Home Assistant $version" \
             --notes "Test release for optional Browser and Workspace pairing through Home Assistant Supervisor. New activations require confirmation in the Nod integration settings."
+
