@@ -81,7 +81,12 @@ async def recover_pending(addons, prefix, store, read_logs, activate):
     for role in list(state["pending"]):
         # Revalidate immediately before each change, including after a retry.
         suffix = ROLE_FIELDS[role][0]
-        worker = await addons.addon_info(f"{prefix}_{suffix}")
+        slug = f"{prefix}_{suffix}"
+        if slug not in {app.slug for app in await addons.list()}:
+            state = {"version": 1, "pending": [item for item in state["pending"] if item != role]}
+            await store.async_save(state)
+            continue
+        worker = await addons.addon_info(slug)
         server = await addons.addon_info(server_slug)
         # Do not start a component the user has left stopped.
         if worker.state != "started":
