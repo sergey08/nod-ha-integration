@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1
+
+### English
+
+- Simplify new-user setup instructions and remove obsolete Ingress configuration references.
+- Refresh the bilingual setup guide for AMD64 and ARM64 app support in Nod 1.4.0. No runtime or permission changes.
+
+### Español
+
+- Simplifica las instrucciones de alta y elimina referencias obsoletas de configuración de Ingress.
+- Actualiza la guía bilingüe para las aplicaciones Nod 1.4.0 en AMD64 y ARM64. Sin cambios de ejecución ni permisos.
+
 ## 1.1.0
 
 ### English

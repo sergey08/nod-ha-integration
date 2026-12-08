@@ -10,7 +10,7 @@
       }
     },
     "abort": {
-      "no_server": "**Install Nod Server to use the chat in Home Assistant.**\n\n1. Open the [Nod app catalog]({catalog_url}) and confirm adding it in Home Assistant.\n2. In **Settings → Apps**, install **Nod Server**. Start the server and select **Open Web UI**. With Server 1.0.0, enable `ingress_chat` in **Configuration** first. You can open the chat from Home Assistant without publishing an additional port.\n3. Return to **Configure** in Marketplace and select the installed server.\n\n**Nod Browser** adds browsing and screenshots. **Nod Workspace** adds code execution and file generation. Install the components you want, then activate them from the Nod integration’s **Configure** button. [Setup guide]({guide_url})",
+      "no_server": "**Install Nod Server to use the chat in Home Assistant.**\n\n1. Open the [Nod app catalog]({catalog_url}) and confirm adding it.\n2. In **Settings → Apps**, install **Nod Server**, start it and select **Open Web UI**.\n3. Return to **Configure** in Marketplace and select the installed server.\n\n**Optional components:**\n\n- **Nod Browser:** web browsing and screenshots.\n- **Nod Workspace:** code execution and file generation.\n\nInstall the components you want and activate them from **Configure** in the Nod integration.\n\n[Setup guide]({guide_url})",
       "already_configured": "Server already configured.",
       "supervisor_unavailable": "Could not read the installed apps. Try again when Supervisor is available."
     },

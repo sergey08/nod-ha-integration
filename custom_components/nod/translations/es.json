@@ -10,7 +10,7 @@
       }
     },
     "abort": {
-      "no_server": "**Instala Nod Server para usar el chat en Home Assistant.**\n\n1. Abre el [catálogo de aplicaciones de Nod]({catalog_url}) y confirma que quieres añadirlo en Home Assistant.\n2. En **Configuración → Aplicaciones**, instala **Nod Server**. Inicia el servidor y pulsa **Abrir interfaz web**. Si usas Server 1.0.0, activa primero `ingress_chat` en **Configuración**. Puedes abrir el chat desde Home Assistant sin publicar un puerto adicional.\n3. Vuelve a **Configurar** en Marketplace y selecciona el servidor instalado.\n\n**Nod Browser** añade navegación y capturas. **Nod Workspace** añade ejecución de código y generación de archivos. Instala los componentes que quieras y actívalos desde **Configurar** en la integración Nod. [Guía de configuración]({guide_url})",
+      "no_server": "**Instala Nod Server para usar el chat en Home Assistant.**\n\n1. Abre el [catálogo de aplicaciones de Nod]({catalog_url}) y confirma que quieres añadirlo.\n2. En **Configuración → Aplicaciones**, instala **Nod Server**, inícialo y pulsa **Abrir interfaz web**.\n3. Vuelve a **Configurar** en Marketplace y selecciona el servidor instalado.\n\n**Componentes opcionales:**\n\n- **Nod Browser:** navegación web y capturas.\n- **Nod Workspace:** ejecución de código y generación de archivos.\n\nInstala los componentes que quieras y actívalos desde **Configurar** en la integración Nod.\n\n[Guía de configuración]({guide_url})",
       "already_configured": "Este servidor ya está configurado.",
       "supervisor_unavailable": "No se pudo consultar la lista de aplicaciones instaladas. Vuelve a intentarlo cuando Supervisor esté disponible."
     },
