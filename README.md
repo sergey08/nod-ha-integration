@@ -37,7 +37,7 @@ The integration connects your installed Nod apps to Home Assistant and shows the
 
 ### Requirements and setup
 
-Use Home Assistant OS with Supervisor. The stable app catalog currently supports `amd64`; native `aarch64` support is being validated in the experimental app catalog. The integration requires Home Assistant 2026.9 or later. Use Marketplace from Home Assistant 2026.11, or HACS on earlier supported versions.
+Use Home Assistant OS with Supervisor. Nod apps 1.4.0 and later support `amd64` and `aarch64`. The integration requires Home Assistant 2026.9 or later. Use Marketplace from Home Assistant 2026.11, or HACS on earlier supported versions.
 
 If Nod already runs on this Home Assistant instance, keep your apps and their settings and go to step 4.
 
@@ -99,7 +99,7 @@ La integración conecta las aplicaciones Nod instaladas con Home Assistant y mue
 
 ### Requisitos e instalación
 
-Usa Home Assistant OS con Supervisor. El catálogo estable de aplicaciones admite actualmente `amd64`; la compatibilidad nativa con `aarch64` se está validando en el catálogo experimental. La integración requiere Home Assistant 2026.9 o posterior. Usa Marketplace a partir de Home Assistant 2026.11 o HACS en las versiones compatibles anteriores.
+Usa Home Assistant OS con Supervisor. Las aplicaciones Nod 1.4.0 y posteriores admiten `amd64` y `aarch64`. La integración requiere Home Assistant 2026.9 o posterior. Usa Marketplace a partir de Home Assistant 2026.11 o HACS en las versiones compatibles anteriores.
 
 Si Nod ya funciona en este Home Assistant, conserva tus aplicaciones y sus ajustes y pasa al paso 4.
 
