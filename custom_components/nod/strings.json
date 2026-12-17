@@ -48,5 +48,25 @@
       "rolled_back": "Activation failed. The previous app settings were retained or restored.",
       "recovery_required": "Activation failed and Supervisor could not confirm recovery. Check the selected component and Nod Server before retrying."
     }
+  },
+  "issues": {
+    "migration_recovery": {
+      "title": "Confirm Nod component migration",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Recover Nod Browser and Workspace pairing",
+            "description": "A previous Nod setup left Browser or Workspace pairing to migrate. Nothing has been changed yet. Confirm to rewrite the affected app options and pairing keys and restart the affected apps. If you dismiss this, the pending migration is kept and nothing runs in the background."
+          }
+        },
+        "error": {
+          "recovery_failed": "Recovery could not be completed. Check that Nod Server and the affected components are started, then try again.",
+          "recovery_incomplete": "Some components are still pending, for example because they are stopped. Start them and confirm again."
+        },
+        "abort": {
+          "entry_not_found": "The Nod configuration for this repair no longer exists."
+        }
+      }
+    }
   }
 }

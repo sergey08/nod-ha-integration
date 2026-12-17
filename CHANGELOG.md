@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.2-beta.1
+
+### English
+
+- Legacy Browser/Workspace migration is no longer recovered in the background: detection only raises a repair issue, and app options, pairing keys and restarts happen only after you confirm the repair flow. A pending migration is kept until you confirm.
+- Drop the private hassio fallback and use only the public Supervisor passthrough accessor, so Home Assistant 2026.12 or later is now required.
+
+### Español
+
+- La migración antigua de Browser/Workspace ya no se recupera en segundo plano: la detección solo crea un aviso de reparación, y las opciones de las aplicaciones, las claves de emparejamiento y los reinicios ocurren solo tras confirmar el flujo de reparación. Una migración pendiente se conserva hasta que confirmes.
+- Se elimina el fallback privado de hassio y se usa solo el accesor público de Supervisor, por lo que ahora se requiere Home Assistant 2026.12 o posterior.
+
 ## 1.1.1
 
 ### English
