@@ -37,7 +37,7 @@ The integration connects your installed Nod apps to Home Assistant and shows the
 
 ### Requirements and setup
 
-Use Home Assistant OS with Supervisor. Nod apps 1.4.0 and later support `amd64` and `aarch64`. The integration requires Home Assistant 2026.9 or later. Use Marketplace from Home Assistant 2026.11, or HACS on earlier supported versions.
+Use Home Assistant OS with Supervisor. Nod apps 1.4.0 and later support `amd64` and `aarch64`. The integration requires Home Assistant 2026.12 or later. Use Marketplace or HACS to install it.
 
 If Nod already runs on this Home Assistant instance, keep your apps and their settings and go to step 4.
 
@@ -52,7 +52,7 @@ Install **Nod Browser** to browse the web and capture screenshots. Install **Nod
 
 After installing the apps you want, open **Settings → Devices & services → Nod → Configure**. Choose **Activate Nod Browser** or **Activate Nod Workspace** and confirm. Nod detects apps from the same catalog as Server, assigns and stores a separate private key for each worker, starts the component and applies the server configuration. Activation can briefly interrupt the chat and running tasks.
 
-If activation fails, check the message in Home Assistant and retry the relevant activation from **Nod → Configure**. Nod stores a separate pairing key for each worker and reuses it when retrying. If Home Assistant reports a credential conflict or cannot confirm recovery, check the logs and the release notes before changing credentials. Enable **Start on boot** individually on the apps you use.
+If activation fails, check the message in Home Assistant and retry the relevant activation from **Nod → Configure**. Nod stores a separate pairing key for each worker and reuses it when retrying. If Home Assistant reports a credential conflict or cannot confirm recovery, check the logs and the release notes before changing credentials. Enable **Start on boot** individually on the apps you use. If an older setup left Browser or Workspace pairing to migrate, Home Assistant shows a repair issue and nothing changes until you confirm it there.
 
 ### Updates and backup
 
@@ -99,7 +99,7 @@ La integración conecta las aplicaciones Nod instaladas con Home Assistant y mue
 
 ### Requisitos e instalación
 
-Usa Home Assistant OS con Supervisor. Las aplicaciones Nod 1.4.0 y posteriores admiten `amd64` y `aarch64`. La integración requiere Home Assistant 2026.9 o posterior. Usa Marketplace a partir de Home Assistant 2026.11 o HACS en las versiones compatibles anteriores.
+Usa Home Assistant OS con Supervisor. Las aplicaciones Nod 1.4.0 y posteriores admiten `amd64` y `aarch64`. La integración requiere Home Assistant 2026.12 o posterior. Instálala desde Marketplace o HACS.
 
 Si Nod ya funciona en este Home Assistant, conserva tus aplicaciones y sus ajustes y pasa al paso 4.
 
@@ -114,7 +114,7 @@ Instala **Nod Browser** para que Nod navegue por la web y haga capturas. Instala
 
 Después de instalar las aplicaciones que quieras usar, abre **Configuración → Dispositivos y servicios → Nod → Configurar**. Elige **Activar Nod Browser** o **Activar Nod Workspace** y confirma. Nod detecta las aplicaciones del mismo catálogo que Server, asigna y conserva una clave privada distinta para cada componente, arranca el componente y aplica la configuración del servidor. La activación puede interrumpir brevemente el chat y las tareas activas.
 
-Si falla la activación, consulta el mensaje de Home Assistant y vuelve a intentar la activación correspondiente desde **Nod → Configurar**. Nod guarda una clave de emparejamiento independiente para cada componente y la reutiliza al reintentar. Si Home Assistant informa de un conflicto de credenciales o no puede confirmar la recuperación, revisa los registros y las notas de la versión antes de modificar las credenciales. Activa **Iniciar en el arranque** en cada aplicación que uses.
+Si falla la activación, consulta el mensaje de Home Assistant y vuelve a intentar la activación correspondiente desde **Nod → Configurar**. Nod guarda una clave de emparejamiento independiente para cada componente y la reutiliza al reintentar. Si Home Assistant informa de un conflicto de credenciales o no puede confirmar la recuperación, revisa los registros y las notas de la versión antes de modificar las credenciales. Activa **Iniciar en el arranque** en cada aplicación que uses. Si una configuración anterior dejó pendiente migrar el emparejamiento de Browser o Workspace, Home Assistant muestra un aviso de reparación y nada cambia hasta que lo confirmes ahí.
 
 ### Actualizaciones y copias de seguridad
 

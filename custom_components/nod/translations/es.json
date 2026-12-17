@@ -48,5 +48,25 @@
       "rolled_back": "La activación falló. Los ajustes anteriores se conservaron o se restauraron.",
       "recovery_required": "La activación falló y Supervisor no pudo confirmar la recuperación. Comprueba el componente y Nod Server antes de reintentar."
     }
+  },
+  "issues": {
+    "migration_recovery": {
+      "title": "Confirma la migración de componentes de Nod",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Recuperar el emparejamiento de Nod Browser y Workspace",
+            "description": "Una configuración anterior de Nod dejó pendiente migrar el emparejamiento de Browser o Workspace. Todavía no se ha cambiado nada. Confirma para reescribir las opciones y claves de emparejamiento de las aplicaciones afectadas y reiniciarlas. Si lo descartas, la migración pendiente se conserva y nada se ejecuta en segundo plano."
+          }
+        },
+        "error": {
+          "recovery_failed": "No se pudo completar la recuperación. Comprueba que Nod Server y los componentes afectados están iniciados y vuelve a intentarlo.",
+          "recovery_incomplete": "Algunos componentes siguen pendientes, por ejemplo porque están detenidos. Inícialos y confirma de nuevo."
+        },
+        "abort": {
+          "entry_not_found": "La configuración de Nod de esta reparación ya no existe."
+        }
+      }
+    }
   }
 }

@@ -1,4 +1,4 @@
-"""Exercise automatic legacy migration and interruption recovery."""
+"""Exercise confirmed legacy migration and interruption recovery."""
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
@@ -95,3 +95,22 @@ class Tests(IsolatedAsyncioTestCase):
         await m.recover_pending(apps, 'abc', store, AsyncMock(return_value=m.READY), activate)
         activate.assert_awaited_once_with('workspace')
         self.assertIsNone(store.data)
+
+class PendingPlanTest(IsolatedAsyncioTestCase):
+    async def test_pending_plan_is_read_only(self):
+        apps, store = Addons(), Store()
+        plan = await m.pending_plan(apps, 'abc', store, AsyncMock(return_value=m.PENDING))
+        self.assertEqual(plan, ['browser', 'workspace'])
+        self.assertIsNone(store.data)  # detection must not checkpoint or change apps
+
+    async def test_pending_plan_without_marker_is_empty(self):
+        apps, store = Addons(), Store()
+        plan = await m.pending_plan(apps, 'abc', store, AsyncMock(return_value=m.READY))
+        self.assertEqual(plan, [])
+        self.assertIsNone(store.data)
+
+    async def test_pending_plan_returns_checkpoint_without_reading_logs(self):
+        apps, store = Addons(), Store()
+        store.data = {'version': 1, 'pending': ['workspace']}
+        logs = AsyncMock(side_effect=AssertionError('logs must not be read'))
+        self.assertEqual(await m.pending_plan(apps, 'abc', store, logs), ['workspace'])

@@ -47,11 +47,48 @@ def legacy_plan(prefix, server, workers):
     return plan
 
 
+def _checkpoint_pending(state):
+    """Validate a durable checkpoint and return its pending roles."""
+    if (not isinstance(state, dict) or state.get("version") != 1
+            or not isinstance(state.get("pending"), list)
+            or any(not isinstance(role, str) or role not in ROLE_FIELDS for role in state["pending"])
+            or len(set(state["pending"])) != len(state["pending"])):
+        raise MigrationRecoveryError("invalid_checkpoint")
+    return list(state["pending"])
+
+
+async def pending_plan(addons, prefix, store, read_logs):
+    """Return pending legacy roles without changing apps or storage.
+
+    Read-only detection for the repair issue: it only reads the durable
+    checkpoint, app inventory and, when no checkpoint exists yet, the
+    Server log marker. Nothing is written, paired or restarted here.
+    """
+    state = await store.async_load()
+    if state is not None:
+        return _checkpoint_pending(state)
+    server_slug = f"{prefix}_nod_native_preflight"
+    server = await addons.addon_info(server_slug)
+    if server.state != "started" or not server.stdin:
+        return []
+    logs = await read_logs(f"/addons/{server_slug}/logs/latest", params={"lines": "500"})
+    if not pending_migration(logs):
+        return []
+    installed = {app.slug for app in await addons.list()}
+    workers = {}
+    for suffix, *_ in ROLE_FIELDS.values():
+        slug = f"{prefix}_{suffix}"
+        if slug in installed:
+            workers[slug] = await addons.addon_info(slug)
+    return legacy_plan(prefix, server, workers)
+
+
 async def recover_pending(addons, prefix, store, read_logs, activate):
     """Checkpoint the queue before changing apps, then retry safely after interruption.
 
-    Call while holding the same per-server lock used by manual activation.
-    App and pairing operations themselves enforce the remaining runtime checks.
+    Call only after the user confirms the repair flow, while holding the
+    same per-server lock used by manual activation. App and pairing
+    operations themselves enforce the remaining runtime checks.
     """
     state = await store.async_load()
     server_slug = f"{prefix}_nod_native_preflight"
@@ -59,25 +96,12 @@ async def recover_pending(addons, prefix, store, read_logs, activate):
     if server.state != "started" or not server.stdin:
         return
     if state is None:
-        logs = await read_logs(f"/addons/{server_slug}/logs/latest", params={"lines": "500"})
-        if not pending_migration(logs):
-            return
-        installed = {app.slug for app in await addons.list()}
-        workers = {}
-        for suffix, *_ in ROLE_FIELDS.values():
-            slug = f"{prefix}_{suffix}"
-            if slug in installed:
-                workers[slug] = await addons.addon_info(slug)
-        plan = legacy_plan(prefix, server, workers)
+        plan = await pending_plan(addons, prefix, store, read_logs)
         if not plan:
             return
         state = {"version": 1, "pending": plan}
         await store.async_save(state)
-    if (not isinstance(state, dict) or state.get("version") != 1
-            or not isinstance(state.get("pending"), list)
-            or any(not isinstance(role, str) or role not in ROLE_FIELDS for role in state["pending"])
-            or len(set(state["pending"])) != len(state["pending"])):
-        raise MigrationRecoveryError("invalid_checkpoint")
+    _checkpoint_pending(state)
     for role in list(state["pending"]):
         # Revalidate immediately before each change, including after a retry.
         suffix = ROLE_FIELDS[role][0]
